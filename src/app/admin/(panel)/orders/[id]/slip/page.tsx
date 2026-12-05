@@ -33,7 +33,7 @@ export default async function PackingSlipPage({ params }: { params: Promise<{ id
         <PrintButton />
       </PageHeader>
 
-      <div className="mx-auto max-w-[190mm] bg-white text-black print:max-w-none">
+      <div className="mx-auto admin-paper max-w-[190mm] bg-white text-black print:max-w-none">
         {/* Outside label: no product names, no store branding. */}
         <section aria-label="Outside label" className="border-2 border-black p-5 print:break-inside-avoid">
           <div className="flex items-start justify-between gap-4">

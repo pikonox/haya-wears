@@ -20,7 +20,7 @@ export function PageHeader({
     <header className="mb-6 flex flex-wrap items-end justify-between gap-x-6 gap-y-3 print:hidden">
       <div className="min-w-0">
         {back && (
-          <Link href={back.href} className="mb-1 inline-block text-sm text-ink-mute hover:text-rose">
+          <Link href={back.href} className="mb-1 inline-block text-sm text-ink-mute hover:text-flame">
             ‹ {back.label}
           </Link>
         )}
@@ -46,7 +46,7 @@ export function Card({
   actions?: ReactNode;
 }) {
   return (
-    <section className={`rounded-2xl border border-line bg-white p-4 sm:p-6 ${className}`}>
+    <section className={`rounded-2xl border border-line bg-card p-4 sm:p-6 ${className}`}>
       {(title || actions) && (
         <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
           <div>
@@ -64,12 +64,12 @@ export function Card({
 type Tone = "neutral" | "amber" | "blue" | "green" | "red" | "rose";
 
 const TONES: Record<Tone, string> = {
-  neutral: "bg-zinc-100 text-zinc-700",
-  amber: "bg-amber-100 text-amber-800",
-  blue: "bg-sky-100 text-sky-800",
-  green: "bg-emerald-100 text-emerald-800",
-  red: "bg-red-100 text-red-800",
-  rose: "bg-blush text-rose-deep",
+  neutral: "bg-white/10 text-ink-soft",
+  amber: "bg-amber-400/15 text-amber-300",
+  blue: "bg-sky-400/15 text-sky-300",
+  green: "bg-emerald-400/15 text-emerald-300",
+  red: "bg-red-400/15 text-red-300",
+  rose: "bg-rose/20 text-flame",
 };
 
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: ReactNode }) {
@@ -120,7 +120,7 @@ export function PaymentBadge({ status }: { status: string }) {
 
 export function EmptyState({ title, text, action }: { title: string; text?: string; action?: ReactNode }) {
   return (
-    <div className="rounded-2xl border border-dashed border-line bg-white px-6 py-12 text-center">
+    <div className="rounded-2xl border border-dashed border-line bg-card px-6 py-12 text-center">
       <p className="text-lg font-semibold">{title}</p>
       {text && <p className="mx-auto mt-1 max-w-md text-ink-soft">{text}</p>}
       {action && <div className="mt-5 flex justify-center">{action}</div>}
@@ -130,9 +130,9 @@ export function EmptyState({ title, text, action }: { title: string; text?: stri
 
 export function Notice({ tone = "green", children }: { tone?: "green" | "amber" | "red"; children: ReactNode }) {
   const styles = {
-    green: "border-emerald-200 bg-emerald-50 text-emerald-900",
-    amber: "border-amber-200 bg-amber-50 text-amber-900",
-    red: "border-red-200 bg-red-50 text-red-900",
+    green: "border-emerald-400/30 bg-emerald-400/10 text-emerald-200",
+    amber: "border-amber-400/30 bg-amber-400/10 text-amber-200",
+    red: "border-red-400/30 bg-red-400/10 text-red-200",
   }[tone];
   return (
     <div role="status" className={`mb-5 rounded-xl border px-4 py-3 text-[0.95rem] print:hidden ${styles}`}>

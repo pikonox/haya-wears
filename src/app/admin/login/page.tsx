@@ -18,7 +18,7 @@ export default function LoginPage() {
       <div className="w-full max-w-sm">
         <h1 className="text-2xl font-semibold">Store admin</h1>
         <p className="mt-1 text-ink-soft">Log in to manage orders, products and content.</p>
-        <div className="mt-6 rounded-2xl border border-line bg-white p-5 sm:p-6">
+        <div className="mt-6 rounded-2xl border border-line bg-card p-5 sm:p-6">
           <LoginForm />
         </div>
         <Suspense fallback={null}>

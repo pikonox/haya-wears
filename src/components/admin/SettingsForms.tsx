@@ -107,7 +107,7 @@ export function ThemeForm({ initial }: { initial: ThemeSettings }) {
                     aria-label={`${f.label} picker`}
                     value={safe(f.key)}
                     onChange={(e) => set(f.key, e.target.value)}
-                    className="h-12 w-14 shrink-0 cursor-pointer rounded-xl border border-line bg-white p-1"
+                    className="h-12 w-14 shrink-0 cursor-pointer rounded-xl border border-line bg-card p-1"
                   />
                   <input
                     id={`theme-${f.key}`}
@@ -119,7 +119,7 @@ export function ThemeForm({ initial }: { initial: ThemeSettings }) {
                     className={`field font-mono ${err(f.key) ? "border-red-400" : ""}`}
                   />
                 </div>
-                <p className={`mt-1 text-sm ${err(f.key) ? "text-red-700" : "text-ink-mute"}`}>{err(f.key) ?? f.hint}</p>
+                <p className={`mt-1 text-sm ${err(f.key) ? "text-red-300" : "text-ink-mute"}`}>{err(f.key) ?? f.hint}</p>
               </li>
             ))}
           </ul>
@@ -175,7 +175,7 @@ export function SeoForm({ initial }: { initial: SeoSettings }) {
             onChange={(v) => set("indexable", v)}
           />
           {!values.indexable && (
-            <p className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-amber-900">Google is being told not to list the store. Nobody will find it through search until this is switched on.</p>
+            <p className="rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-amber-200">Google is being told not to list the store. Nobody will find it through search until this is switched on.</p>
           )}
           <TextField
             label="Homepage title"
@@ -194,7 +194,7 @@ export function SeoForm({ initial }: { initial: SeoSettings }) {
             error={err("defaultDescription")}
             hint="The grey text under the headline. Mention cash on delivery and discreet packaging."
           />
-          <div aria-label="Search result preview" className="rounded-xl border border-line bg-white p-4">
+          <div aria-label="Search result preview" className="admin-paper rounded-xl border border-line bg-[#fff] p-4">
             <p className="text-sm text-ink-mute">Preview</p>
             <p className="mt-1 truncate text-lg text-[#1a0dab]">{values.defaultTitle || "Homepage title"}</p>
             <p className="line-clamp-2 text-sm text-[#4d5156]">{values.defaultDescription || "Homepage description"}</p>

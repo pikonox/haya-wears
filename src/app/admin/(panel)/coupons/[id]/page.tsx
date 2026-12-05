@@ -52,7 +52,7 @@ export default async function CouponEditPage({
       <PageHeader title={`Coupon ${coupon.code}`} back={{ href: "/admin/coupons", label: "Coupons" }} />
       {sp.saved && <Notice>Coupon created. Customers can use it straight away.</Notice>}
       <CouponForm initial={initial} usedCount={coupon.usedCount} />
-      <div className="mt-8 rounded-2xl border border-line bg-white p-4 sm:p-6">
+      <div className="mt-8 rounded-2xl border border-line bg-card p-4 sm:p-6">
         <h2 className="text-lg font-semibold">Delete this coupon</h2>
         <p className="mb-3 mt-0.5 text-sm text-ink-soft">Orders that already used the code keep their discount.</p>
         <ConfirmButton

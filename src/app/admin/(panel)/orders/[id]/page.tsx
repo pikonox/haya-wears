@@ -72,7 +72,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                   <div className="min-w-0 flex-1">
                     <p className="font-medium leading-snug">
                       {item.productId ? (
-                        <Link href={`/admin/products/${item.productId}`} className="hover:text-rose hover:underline">
+                        <Link href={`/admin/products/${item.productId}`} className="hover:text-flame hover:underline">
                           {item.name}
                         </Link>
                       ) : (
@@ -109,7 +109,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               <Info
                 label="Phone"
                 value={
-                  <a href={`tel:${order.phone}`} className="text-rose hover:underline">
+                  <a href={`tel:${order.phone}`} className="text-flame hover:underline">
                     {order.phone}
                   </a>
                 }
@@ -128,7 +128,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               {order.paymentRef && <Info label="Transaction reference from customer" value={order.paymentRef} wide />}
             </dl>
             {order.paymentStatus === "awaiting_verification" && (
-              <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
+              <p className="mt-3 rounded-xl bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
                 Check your account for {formatPKR(order.total)} with this reference, then set payment to “Paid” on the right.
               </p>
             )}

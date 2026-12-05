@@ -23,7 +23,7 @@ export default async function SettingsPage() {
       <PageHeader title="Settings" description="Each section saves on its own." />
       <nav aria-label="Settings sections" className="no-scrollbar -mx-4 mb-5 flex gap-2 relative overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
         {sections.map((s) => (
-          <a key={s.id} href={`#${s.id}`} className="flex min-h-10 shrink-0 items-center rounded-full border border-line bg-white px-4 text-sm text-ink-soft hover:border-ink">
+          <a key={s.id} href={`#${s.id}`} className="flex min-h-10 shrink-0 items-center rounded-full border border-line bg-card px-4 text-sm text-ink-soft hover:border-ink">
             {s.label}
           </a>
         ))}

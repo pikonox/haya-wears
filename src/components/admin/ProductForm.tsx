@@ -149,7 +149,7 @@ export function ProductForm({
             title="Sizes, colours and stock"
             description={`${variants.length} ${variants.length === 1 ? "option" : "options"}, ${totalStock} pieces in stock. Customers pick a size and colour; each row is one combination.`}
           >
-            {err("variants") && <p className="mb-3 text-sm text-red-700">{err("variants")}</p>}
+            {err("variants") && <p className="mb-3 text-sm text-red-300">{err("variants")}</p>}
 
             {variants.length > 0 && (
               <div className="-mx-4 relative overflow-x-auto px-4 sm:mx-0 sm:px-0">
@@ -178,7 +178,7 @@ export function ProductForm({
                               onChange={(e) => updateVariant(i, { size: e.target.value })}
                               className={`field min-h-11 px-3 ${err(`variants.${i}.size`) ? "border-red-400" : ""}`}
                             />
-                            {rowError && <p className="mt-1 w-56 text-sm text-red-700">{rowError}</p>}
+                            {rowError && <p className="mt-1 w-56 text-sm text-red-300">{rowError}</p>}
                           </td>
                           <td className="pb-2 pr-2">
                             <input
@@ -202,7 +202,7 @@ export function ProductForm({
                                   ),
                                 );
                               }}
-                              className="h-11 w-12 cursor-pointer rounded-lg border border-line bg-white p-1"
+                              className="h-11 w-12 cursor-pointer rounded-lg border border-line bg-card p-1"
                             />
                           </td>
                           <td className="w-24 pb-2 pr-2">
@@ -211,7 +211,7 @@ export function ProductForm({
                               inputMode="numeric"
                               value={v.stock}
                               onChange={(e) => updateVariant(i, { stock: e.target.value.replace(/[^\d]/g, "") })}
-                              className={`field min-h-11 px-3 tabular-nums ${Number(v.stock) === 0 ? "text-red-700" : ""}`}
+                              className={`field min-h-11 px-3 tabular-nums ${Number(v.stock) === 0 ? "text-red-300" : ""}`}
                             />
                           </td>
                           <td className="w-36 pb-2 pr-2">
@@ -228,7 +228,7 @@ export function ProductForm({
                               aria-label={`Remove row ${i + 1}`}
                               title="Remove this option"
                               onClick={() => setVariants(variants.filter((_, j) => j !== i))}
-                              className="grid h-11 w-11 place-items-center rounded-lg border border-line text-ink-soft hover:border-red-400 hover:text-red-700"
+                              className="grid h-11 w-11 place-items-center rounded-lg border border-line text-ink-soft hover:border-red-400 hover:text-red-300"
                             >
                               <Trash2 size={16} />
                             </button>

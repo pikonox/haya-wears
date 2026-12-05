@@ -11,6 +11,13 @@
   --blush: #f8dcdc;
   --milk: #fff8f5;
   --gold: #b98a3e;
+  /* Derived shades. The admin panel replaces these with its own dark set (see .admin-theme). */
+  --ink-soft: color-mix(in oklab, var(--ink) 68%, white);
+  --ink-mute: color-mix(in oklab, var(--ink) 46%, white);
+  --line: color-mix(in oklab, var(--ink) 13%, white);
+  --card: #fff;
+  --field: #fff;
+  --flame: var(--rose);
 }
 
 @theme inline {
@@ -20,9 +27,12 @@
   --color-blush: var(--blush);
   --color-milk: var(--milk);
   --color-gold: var(--gold);
-  --color-ink-soft: color-mix(in oklab, var(--ink) 68%, white);
-  --color-ink-mute: color-mix(in oklab, var(--ink) 46%, white);
-  --color-line: color-mix(in oklab, var(--ink) 13%, white);
+  --color-ink-soft: var(--ink-soft);
+  --color-ink-mute: var(--ink-mute);
+  --color-line: var(--line);
+  /* Panel surface, and the accent as readable text. */
+  --color-card: var(--card);
+  --color-flame: var(--flame);
   --font-display: var(--font-bodoni), "Bodoni 72", Didot, "Times New Roman", serif;
   --font-sans: var(--font-jost), "Avenir Next", "Segoe UI", system-ui, sans-serif;
   --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
@@ -148,9 +158,9 @@
     width: 100%;
     min-height: 3rem;
     padding: 0.7rem 0.95rem;
-    border: 1px solid var(--color-line);
+    border: 1px solid var(--line);
     border-radius: 0.75rem;
-    background: #fff;
+    background: var(--field);
     color: var(--ink);
     transition: border-color 0.2s;
   }
@@ -160,7 +170,7 @@
     box-shadow: 0 0 0 3px color-mix(in oklab, var(--rose) 18%, transparent);
   }
   .field::placeholder {
-    color: var(--color-ink-mute);
+    color: var(--ink-mute);
   }
   .label {
     display: block;
@@ -213,11 +223,63 @@
   .prose-store th,
   .prose-store td {
     padding: 0.6rem 0.8rem;
-    border-bottom: 1px solid var(--color-line);
+    border-bottom: 1px solid var(--line);
     text-align: left;
   }
   .prose-store th {
     font-weight: 600;
+  }
+}
+
+/*
+ * Admin panel: dark surfaces with an orange accent. It reuses the storefront's
+ * colour names, so every admin screen follows without its own dark styles:
+ * ink is the text, milk the page behind the panels, card a panel, blush a
+ * quiet hover fill, rose the accent fill and flame the accent as text.
+ */
+.admin-theme {
+  color-scheme: dark;
+  --ink: #f5f2ed;
+  --ink-soft: #b9b4ad;
+  --ink-mute: #918c85;
+  --line: #2c2c31;
+  --milk: #0c0c0e;
+  --card: #17171a;
+  --field: #101012;
+  --blush: #26262b;
+  --rose: #d4441f;
+  --rose-deep: #b93a19;
+  --flame: #ff8a5c;
+  --gold: #f2c94c;
+  accent-color: var(--rose);
+}
+/* The page behind the panel, so pulling past the end of the page shows no light strip. */
+body:has(.admin-theme) {
+  background: #0c0c0e;
+}
+/* A sheet of paper inside the admin (packing slip, Google preview) keeps the light colours. So does anything printed. */
+.admin-paper {
+  color-scheme: light;
+  --ink: #1b1b1f;
+  --ink-soft: #55555c;
+  --ink-mute: #76767e;
+  --line: #dedee3;
+  --card: #fff;
+  --field: #fff;
+}
+@media print {
+  body:has(.admin-theme) {
+    background: #fff;
+  }
+  .admin-theme {
+    color-scheme: light;
+    --ink: #1b1b1f;
+    --ink-soft: #55555c;
+    --ink-mute: #76767e;
+    --line: #dedee3;
+    --milk: #fff;
+    --card: #fff;
+    --field: #fff;
   }
 }
 

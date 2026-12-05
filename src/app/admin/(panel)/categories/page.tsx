@@ -44,7 +44,7 @@ export default async function CategoriesPage({ searchParams }: { searchParams: P
             return (
               <section key={g.key}>
                 <h2 className="mb-2 text-lg font-semibold">{g.title}</h2>
-                <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+                <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
                   {rows.map((c) => (
                     <li key={c.id}>
                       <Link href={`/admin/categories/${c.id}`} className="flex items-center gap-3 p-3 hover:bg-milk sm:gap-4 sm:p-4">

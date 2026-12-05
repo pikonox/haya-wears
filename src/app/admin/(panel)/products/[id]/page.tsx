@@ -104,7 +104,7 @@ export default async function ProductEditPage({
       {/* Keyed by the save time so the editor reloads with fresh variant ids after each save. */}
       <ProductForm key={saved || "initial"} initial={initial} categories={categories} />
 
-      <div className="mt-8 rounded-2xl border border-line bg-white p-4 sm:p-6">
+      <div className="mt-8 rounded-2xl border border-line bg-card p-4 sm:p-6">
         <h2 className="text-lg font-semibold">Delete this product</h2>
         <p className="mb-3 mt-0.5 text-sm text-ink-soft">
           Removes the product, its sizes and its reviews. Past orders keep their own copy of the item. To take it off the store for now, switch off “Visible in the store” instead.

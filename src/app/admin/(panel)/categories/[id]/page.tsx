@@ -76,13 +76,13 @@ export default async function CategoryEditPage({
 
       <CategoryForm initial={initial} />
 
-      <div className="mt-8 rounded-2xl border border-line bg-white p-4 sm:p-6">
+      <div className="mt-8 rounded-2xl border border-line bg-card p-4 sm:p-6">
         <h2 className="text-lg font-semibold">Delete this category</h2>
         {productCount > 0 ? (
           <p className="mt-0.5 text-ink-soft">
             {productCount} {productCount === 1 ? "product uses" : "products use"} this category, so it cannot be deleted. Move{" "}
             {productCount === 1 ? "it" : "them"} to another category first, or switch off “Visible in the store” to hide it.{" "}
-            <Link href={`/admin/products?category=${category.id}`} className="font-medium text-rose hover:underline">
+            <Link href={`/admin/products?category=${category.id}`} className="font-medium text-flame hover:underline">
               Show {productCount === 1 ? "that product" : "those products"}
             </Link>
           </p>

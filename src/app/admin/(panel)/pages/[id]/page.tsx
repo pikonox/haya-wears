@@ -79,7 +79,7 @@ export default async function PageEditPage({
 
       <PageForm initial={initial} />
 
-      <div className="mt-8 rounded-2xl border border-line bg-white p-4 sm:p-6">
+      <div className="mt-8 rounded-2xl border border-line bg-card p-4 sm:p-6">
         <h2 className="text-lg font-semibold">Delete this {isPost ? "post" : "page"}</h2>
         <p className="mb-3 mt-0.5 text-sm text-ink-soft">Links to it from the store or from Google will stop working. To hide it for now, switch off “Published” instead.</p>
         <ConfirmButton

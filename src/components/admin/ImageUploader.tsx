@@ -109,7 +109,7 @@ export function ImageUploader({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={thumbnail(url)} alt={`Image ${i + 1}`} className="aspect-[4/5] w-full rounded-xl border border-line bg-blush object-cover" />
             {multiple && i === 0 && (
-              <span className="absolute left-1.5 top-1.5 rounded-full bg-ink px-2 py-0.5 text-xs font-medium text-white">Cover</span>
+              <span className="absolute left-1.5 top-1.5 rounded-full bg-ink px-2 py-0.5 text-xs font-medium text-milk">Cover</span>
             )}
             <div className="mt-1.5 flex items-center justify-between gap-1">
               {multiple ? (
@@ -134,7 +134,7 @@ export function ImageUploader({
           <li className="w-28 sm:w-32">
             <label
               htmlFor={id}
-              className={`flex aspect-[4/5] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-ink-mute bg-milk px-2 text-center text-sm text-ink-soft transition-colors hover:border-rose hover:text-rose ${pending ? "pointer-events-none opacity-60" : ""}`}
+              className={`flex aspect-[4/5] w-full cursor-pointer flex-col items-center justify-center gap-2 rounded-xl border border-dashed border-ink-mute bg-milk px-2 text-center text-sm text-ink-soft transition-colors hover:border-rose hover:text-flame ${pending ? "pointer-events-none opacity-60" : ""}`}
             >
               <ImagePlus size={22} aria-hidden />
               {pending ? progress || "Uploading…" : value.length === 0 ? "Choose image" : multiple ? "Add more" : "Replace"}
@@ -156,7 +156,7 @@ export function ImageUploader({
         <p className="mt-1 text-sm text-ink-mute">Remove the image to upload a different one.</p>
       )}
       {(problem || error) && (
-        <p role="alert" className="mt-1.5 text-sm text-red-700">
+        <p role="alert" className="mt-1.5 text-sm text-red-300">
           {problem || error}
         </p>
       )}
@@ -183,7 +183,7 @@ function IconButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-white text-ink-soft hover:border-rose hover:text-rose disabled:opacity-35"
+      className="grid h-9 w-9 place-items-center rounded-lg border border-line bg-card text-ink-soft hover:border-rose hover:text-flame disabled:opacity-35"
     >
       {children}
     </button>

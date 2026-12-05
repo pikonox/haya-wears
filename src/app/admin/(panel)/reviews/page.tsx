@@ -31,7 +31,7 @@ export default async function ReviewsPage() {
       ) : (
         <ul className="space-y-3">
           {reviews.map((r) => (
-            <li key={r.id} className={`rounded-2xl border bg-white p-4 sm:p-5 ${r.isApproved ? "border-line" : "border-amber-300"}`}>
+            <li key={r.id} className={`rounded-2xl border bg-card p-4 sm:p-5 ${r.isApproved ? "border-line" : "border-amber-400/50"}`}>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="text-gold" role="img" aria-label={`${r.rating} out of 5 stars`}>
                   {"★".repeat(r.rating)}
@@ -46,7 +46,7 @@ export default async function ReviewsPage() {
               <p className="mt-2 text-sm text-ink-soft">
                 On{" "}
                 {r.productName ? (
-                  <Link href={`/admin/products/${r.productId}`} className="font-medium text-rose hover:underline">
+                  <Link href={`/admin/products/${r.productId}`} className="font-medium text-flame hover:underline">
                     {r.productName}
                   </Link>
                 ) : (

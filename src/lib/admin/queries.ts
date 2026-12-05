@@ -26,20 +26,40 @@ export async function getNavCounts(): Promise<{ pendingOrders: number; pendingRe
 
 export type LowStockRow = { variantId: number; productId: number; name: string; size: string; color: string; stock: number };
 
-export type DayStat = { label: string; date: string; orders: number; revenue: number };
+/** One day of sales. `date` is the Pakistan calendar day as yyyy-mm-dd. */
+export type DayStat = { date: string; orders: number; revenue: number };
+
+/** A product in the dashboard strip: a best seller (with `units`) or a newest product (without). */
+export type StripProduct = { productId: number | null; name: string; image: string; price: number; units?: number; revenue?: number };
+
+export type CategoryStock = { categoryId: number | null; name: string; products: number; pieces: number; sizes: number; soldOut: number };
+
+/** The chart covers 52 weeks; the 52 weeks before that are only needed to say "up or down". */
+const HISTORY_DAYS = 364;
 
 export async function getDashboard() {
   const now = Date.now();
   const today = startOfTodayPKT(now);
-  const weekStart = today - 6 * DAY;
+  const historyStart = today - (HISTORY_DAYS * 2 - 1) * DAY;
+  const monthStart = today - 29 * DAY;
+  const counted = { status: { $nin: NOT_COUNTED } };
 
   const c = db();
-  const [recent, latest, lowStock, counts, awaitingPayment] = await Promise.all([
+  const [perDay, latest, lowStock, counts, awaitingPayment, sellers, newest, stockRows, categories] = await Promise.all([
+    // Orders and rupees per Pakistan calendar day.
     c.orders
-      .find({ createdAt: { $gte: weekStart } })
-      .project<Pick<Order, "total" | "status" | "createdAt">>({ _id: 0, total: 1, status: 1, createdAt: 1 })
+      .aggregate<{ _id: number; orders: number; revenue: number }>([
+        { $match: { createdAt: { $gte: historyStart }, ...counted } },
+        {
+          $group: {
+            _id: { $floor: { $divide: [{ $add: ["$createdAt", PKT_OFFSET] }, DAY] } },
+            orders: { $sum: 1 },
+            revenue: { $sum: "$total" },
+          },
+        },
+      ])
       .toArray(),
-    c.orders.find().sort({ createdAt: -1 }).limit(8).toArray(),
+    c.orders.find().sort({ createdAt: -1 }).limit(6).toArray(),
     c.products
       .aggregate<LowStockRow>([
         { $match: { isActive: true } },
@@ -62,38 +82,115 @@ export async function getDashboard() {
       .toArray(),
     getNavCounts(),
     c.orders.countDocuments({ paymentStatus: "awaiting_verification" }),
+    // What sold most in the last 30 days.
+    c.orders
+      .aggregate<{ _id: number | null; name: string; image: string; price: number; units: number; revenue: number }>([
+        { $match: { createdAt: { $gte: monthStart }, ...counted } },
+        { $unwind: "$items" },
+        {
+          $group: {
+            _id: "$items.productId",
+            name: { $first: "$items.name" },
+            image: { $first: "$items.image" },
+            price: { $first: "$items.price" },
+            units: { $sum: "$items.qty" },
+            revenue: { $sum: { $multiply: ["$items.price", "$items.qty"] } },
+          },
+        },
+        { $sort: { units: -1, revenue: -1 } },
+        { $limit: 4 },
+      ])
+      .toArray(),
+    c.products
+      .find({ isActive: true })
+      .sort({ createdAt: -1, _id: -1 })
+      .limit(4)
+      .project<Pick<Product, "id" | "name" | "images" | "price">>({ _id: 0, id: 1, name: 1, images: 1, price: 1 })
+      .toArray(),
+    c.products
+      .aggregate<{ _id: number | null; products: number; pieces: number; sizes: number; soldOut: number }>([
+        { $match: { isActive: true } },
+        {
+          $group: {
+            _id: "$categoryId",
+            products: { $sum: 1 },
+            pieces: { $sum: { $sum: "$variants.stock" } },
+            sizes: { $sum: { $size: "$variants" } },
+            soldOut: { $sum: { $size: { $filter: { input: "$variants", cond: { $lte: ["$$this.stock", 0] } } } } },
+          },
+        },
+      ])
+      .toArray(),
+    c.categories.find().sort({ sortOrder: 1, name: 1 }).project<{ id: number; name: string }>({ _id: 0, id: 1, name: 1 }).toArray(),
   ]);
 
-  const days: DayStat[] = [];
-  for (let i = 0; i < 7; i++) {
-    const start = weekStart + i * DAY;
-    const d = new Date(start + PKT_OFFSET);
-    days.push({
-      label: new Intl.DateTimeFormat("en-GB", { weekday: "short", timeZone: "UTC" }).format(d),
-      date: new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" }).format(d),
-      orders: 0,
-      revenue: 0,
+  // Oldest first; the last entry is today.
+  const firstDay = Math.floor((historyStart + PKT_OFFSET) / DAY);
+  const all: DayStat[] = Array.from({ length: HISTORY_DAYS * 2 }, (_, i) => ({
+    date: new Date((firstDay + i) * DAY).toISOString().slice(0, 10),
+    orders: 0,
+    revenue: 0,
+  }));
+  for (const row of perDay) {
+    const slot = all[row._id - firstDay];
+    if (slot) {
+      slot.orders = row.orders;
+      slot.revenue = row.revenue;
+    }
+  }
+  const days = all.slice(HISTORY_DAYS);
+  const earlier = all.slice(0, HISTORY_DAYS);
+  /** Sales in the `n` days just before the last `n` days, for each range the chart offers. */
+  const previous = Object.fromEntries(
+    [7, 30, 90, HISTORY_DAYS].map((n) => {
+      const before = [...earlier, ...days].slice(-2 * n, -n);
+      return [n, { orders: before.reduce((s, d) => s + d.orders, 0), revenue: before.reduce((s, d) => s + d.revenue, 0) }];
+    }),
+  ) as Record<number, { orders: number; revenue: number }>;
+
+  const strip: { kind: "sellers" | "newest"; items: StripProduct[] } = sellers.length
+    ? { kind: "sellers", items: sellers.map((s) => ({ productId: s._id, name: s.name, image: s.image, price: s.price, units: s.units, revenue: s.revenue })) }
+    : { kind: "newest", items: newest.map((p) => ({ productId: p.id, name: p.name, image: p.images[0] ?? "", price: p.price })) };
+
+  // Categories in menu order; products without a category come last.
+  const stockById = new Map(stockRows.map((r) => [r._id, r]));
+  const stock: CategoryStock[] = [];
+  for (const cat of categories) {
+    const row = stockById.get(cat.id);
+    if (row) stock.push({ categoryId: cat.id, name: cat.name, products: row.products, pieces: row.pieces, sizes: row.sizes, soldOut: row.soldOut });
+    stockById.delete(cat.id);
+  }
+  const rest = [...stockById.values()];
+  if (rest.length) {
+    stock.push({
+      categoryId: null,
+      name: "No category",
+      products: rest.reduce((s, r) => s + r.products, 0),
+      pieces: rest.reduce((s, r) => s + r.pieces, 0),
+      sizes: rest.reduce((s, r) => s + r.sizes, 0),
+      soldOut: rest.reduce((s, r) => s + r.soldOut, 0),
     });
   }
-  for (const o of recent) {
-    if (NOT_COUNTED.includes(o.status)) continue;
-    const index = Math.floor((o.createdAt - weekStart) / DAY);
-    if (index < 0 || index > 6) continue;
-    days[index].orders += 1;
-    days[index].revenue += o.total;
-  }
+  const sizes = stock.reduce((s, r) => s + r.sizes, 0);
+  const soldOut = stock.reduce((s, r) => s + r.soldOut, 0);
 
   return {
-    today: days[6],
-    week: { orders: days.reduce((s, d) => s + d.orders, 0), revenue: days.reduce((s, d) => s + d.revenue, 0) },
+    today: days[days.length - 1],
+    yesterday: days[days.length - 2],
     days,
+    previous,
     latest,
     lowStock,
+    strip,
+    stock,
+    health: { sizes, soldOut, low: lowStock.filter((v) => v.stock > 0).length, pieces: stock.reduce((s, r) => s + r.pieces, 0) },
     pendingOrders: counts.pendingOrders,
     pendingReviews: counts.pendingReviews,
     awaitingPayment,
   };
 }
+
+export type Dashboard = Awaited<ReturnType<typeof getDashboard>>;
 
 export const ORDERS_PER_PAGE = 20;
 

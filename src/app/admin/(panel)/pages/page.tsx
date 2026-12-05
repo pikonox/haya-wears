@@ -40,7 +40,7 @@ export default async function PagesListPage({ searchParams }: { searchParams: Pr
             href={t.href}
             aria-current={t.key === type ? "page" : undefined}
             className={`flex min-h-10 items-center rounded-full border px-4 text-sm ${
-              t.key === type ? "border-ink bg-ink text-white" : "border-line bg-white text-ink-soft hover:border-ink"
+              t.key === type ? "border-ink bg-ink text-milk" : "border-line bg-card text-ink-soft hover:border-ink"
             }`}
           >
             {t.label}
@@ -51,7 +51,7 @@ export default async function PagesListPage({ searchParams }: { searchParams: Pr
       {rows.length === 0 ? (
         <EmptyState title="Nothing here yet" text="Add a page for your policies, or write a journal post such as a size guide." />
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
           {rows.map((p) => (
             <li key={p.id}>
               <Link href={`/admin/pages/${p.id}`} className="flex flex-wrap items-center gap-x-4 gap-y-1 p-4 hover:bg-milk">

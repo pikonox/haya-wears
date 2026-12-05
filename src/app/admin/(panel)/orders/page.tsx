@@ -48,11 +48,11 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
               href={href({ status: t.key, page: 1 })}
               aria-current={active ? "page" : undefined}
               className={`flex min-h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-sm ${
-                active ? "border-ink bg-ink text-white" : "border-line bg-white text-ink-soft hover:border-ink"
+                active ? "border-ink bg-ink text-milk" : "border-line bg-card text-ink-soft hover:border-ink"
               }`}
             >
               {t.label}
-              <span className={`tabular-nums ${active ? "text-white/75" : "text-ink-mute"}`}>{t.count}</span>
+              <span className={`tabular-nums ${active ? "text-milk/70" : "text-ink-mute"}`}>{t.count}</span>
             </Link>
           );
         })}
@@ -85,7 +85,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
           <ul className="space-y-3 md:hidden">
             {rows.map((o) => (
               <li key={o.id}>
-                <Link href={`/admin/orders/${o.id}`} className="block rounded-2xl border border-line bg-white p-4 active:bg-milk">
+                <Link href={`/admin/orders/${o.id}`} className="block rounded-2xl border border-line bg-card p-4 active:bg-milk">
                   <div className="flex items-start justify-between gap-3">
                     <div className="min-w-0">
                       <p className="font-semibold">{o.number}</p>
@@ -107,7 +107,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
           </ul>
 
           {/* Larger screens: table */}
-          <div className="hidden relative overflow-x-auto rounded-2xl border border-line bg-white md:block">
+          <div className="hidden relative overflow-x-auto rounded-2xl border border-line bg-card md:block">
             <table className="w-full text-left text-[0.95rem]">
               <thead className="border-b border-line text-sm text-ink-soft">
                 <tr>
@@ -123,7 +123,7 @@ export default async function OrdersPage({ searchParams }: { searchParams: Searc
                 {rows.map((o) => (
                   <tr key={o.id} className="hover:bg-milk">
                     <td className="px-4 py-3">
-                      <Link href={`/admin/orders/${o.id}`} className="font-semibold text-rose hover:underline">
+                      <Link href={`/admin/orders/${o.id}`} className="font-semibold text-flame hover:underline">
                         {o.number}
                       </Link>
                     </td>

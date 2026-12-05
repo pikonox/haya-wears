@@ -34,7 +34,7 @@ export default async function CouponsPage({ searchParams }: { searchParams: Prom
           }
         />
       ) : (
-        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-white">
+        <ul className="divide-y divide-line overflow-hidden rounded-2xl border border-line bg-card">
           {coupons.map((c) => {
             return (
               <li key={c.id}>
