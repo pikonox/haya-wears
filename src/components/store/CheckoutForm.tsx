@@ -1,0 +1,381 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useActionState, useState, useSyncExternalStore, useTransition } from "react";
+import { checkCoupon, placeOrder, type CheckoutState, type CouponState } from "@/app/(store)/checkout/actions";
+import { cartSubtotal, useCart } from "@/lib/cart";
+import { CITIES, PAYMENT_LABEL, formatPKR, type PaymentMethod } from "@/lib/pk";
+import { calcDiscount, calcShipping } from "@/lib/pricing";
+import type { PaymentSettings, ShippingSettings } from "@/lib/settings-schema";
+
+const initial: CheckoutState = { message: "" };
+const SORTED_CITIES = [...CITIES].sort((a, b) => a.name.localeCompare(b.name));
+
+function useHydrated() {
+  return useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+}
+
+export function CheckoutForm({ shipping, payments }: { shipping: ShippingSettings; payments: PaymentSettings }) {
+  const hydrated = useHydrated();
+  const items = useCart();
+  const [state, formAction, pending] = useActionState(placeOrder, initial);
+
+  const methods = (
+    [
+      payments.codEnabled && "cod",
+      payments.jazzcashEnabled && "jazzcash",
+      payments.easypaisaEnabled && "easypaisa",
+      payments.bankEnabled && "bank",
+    ] as (PaymentMethod | false)[]
+  ).filter(Boolean) as PaymentMethod[];
+
+  const [method, setMethod] = useState<PaymentMethod>(methods[0] ?? "cod");
+  const [city, setCity] = useState("");
+  const [couponInput, setCouponInput] = useState("");
+  const [coupon, setCoupon] = useState<CouponState | null>(null);
+  const [checking, startChecking] = useTransition();
+
+  const subtotal = cartSubtotal(items);
+  const couponDiscount =
+    coupon?.ok && coupon.type && coupon.value !== undefined
+      ? calcDiscount({ type: coupon.type, value: coupon.value, minSubtotal: coupon.minSubtotal ?? 0 }, subtotal)
+      : 0;
+  const advancePercent = method === "cod" ? 0 : payments.advanceDiscountPercent;
+  const advanceDiscount = Math.round(((subtotal - couponDiscount) * advancePercent) / 100);
+  const discount = couponDiscount + advanceDiscount;
+  const delivery = city
+    ? calcShipping(shipping, city, subtotal - discount) + (method === "cod" ? shipping.codFee : 0)
+    : null;
+  const total = subtotal - discount + (delivery ?? 0);
+  // An error stays until the customer edits that field again.
+  const [edited, setEdited] = useState<Set<string>>(new Set());
+  const [seenState, setSeenState] = useState(state);
+  if (seenState !== state) {
+    setSeenState(state);
+    setEdited(new Set());
+  }
+  const fieldError = (name: string) => (edited.has(name) ? undefined : state.fields?.[name]);
+  const kept = (name: string) => state.values?.[name] ?? "";
+  const unavailable = new Set(state.unavailable ?? []);
+
+  const applyCoupon = () => {
+    startChecking(async () => {
+      setCoupon(await checkCoupon(couponInput, subtotal));
+    });
+  };
+
+  if (!hydrated) {
+    return <div className="mt-8 h-96 animate-pulse rounded-3xl bg-blush/40" aria-hidden="true" />;
+  }
+
+  if (!items.length) {
+    return (
+      <div className="mt-8 rounded-3xl bg-blush/50 px-6 py-16 text-center">
+        <p className="text-lg">Your bag is empty, so there is nothing to check out yet.</p>
+        <Link href="/shop" className="btn btn-rose mt-5">
+          Browse the shop
+        </Link>
+      </div>
+    );
+  }
+
+  const account =
+    method === "bank"
+      ? [
+          ["Bank", payments.bankName],
+          ["Account title", payments.bankAccountTitle],
+          ["Account number", payments.bankAccountNumber],
+          ["IBAN", payments.bankIban],
+        ]
+      : method === "jazzcash"
+        ? [
+            ["JazzCash number", payments.jazzcashNumber],
+            ["Account title", payments.jazzcashTitle],
+          ]
+        : method === "easypaisa"
+          ? [
+              ["Easypaisa number", payments.easypaisaNumber],
+              ["Account title", payments.easypaisaTitle],
+            ]
+          : [];
+
+  return (
+    <form
+      action={formAction}
+      className="mt-8 grid gap-10 lg:grid-cols-[1.35fr_1fr] lg:gap-16"
+      noValidate
+      onChange={(e) => {
+        const name = (e.target as unknown as HTMLInputElement).name;
+        if (name && state.fields?.[name] && !edited.has(name)) setEdited(new Set(edited).add(name));
+      }}
+    >
+      <input type="hidden" name="items" value={JSON.stringify(items.map((i) => ({ variantId: i.variantId, qty: i.qty })))} />
+      <input type="hidden" name="coupon" value={coupon?.ok ? (coupon.code ?? "") : ""} />
+      <input type="text" name="company" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden="true" />
+
+      <div className="space-y-10">
+        {state.message ? (
+          <div role="alert" className="rounded-2xl border border-rose/40 bg-rose/10 p-4 font-medium text-rose-deep">
+            {state.message}
+            {unavailable.size ? (
+              <>
+                {" "}
+                <Link href="/cart" className="underline underline-offset-4">
+                  Edit bag
+                </Link>
+              </>
+            ) : null}
+          </div>
+        ) : null}
+
+        <section aria-labelledby="delivery-title">
+          <h2 id="delivery-title" className="text-3xl">
+            Where should we deliver?
+          </h2>
+          <div className="mt-5 grid gap-4 sm:grid-cols-2">
+            <Field label="Full name" name="name" error={fieldError("name")}>
+              <input id="name" name="name" defaultValue={kept("name")} className="field" autoComplete="name" required aria-invalid={Boolean(fieldError("name"))} />
+            </Field>
+            <Field label="Mobile number" name="phone" error={fieldError("phone")} hint="We call or WhatsApp this number to confirm the order.">
+              <input
+                id="phone"
+                name="phone"
+                defaultValue={kept("phone")}
+                className="field"
+                type="tel"
+                inputMode="tel"
+                autoComplete="tel"
+                placeholder="03XX XXXXXXX"
+                required
+                aria-invalid={Boolean(fieldError("phone"))}
+              />
+            </Field>
+            <Field label="City" name="city" error={fieldError("city")}>
+              <select
+                id="city"
+                name="city"
+                className="field"
+                value={city}
+                onChange={(e) => setCity(e.target.value)}
+                required
+                aria-invalid={Boolean(fieldError("city"))}
+              >
+                <option value="">Choose your city</option>
+                {SORTED_CITIES.map((c) => (
+                  <option key={c.name} value={c.name}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </Field>
+            <Field label="Email (optional)" name="email" error={fieldError("email")}>
+              <input id="email" name="email" defaultValue={kept("email")} className="field" type="email" autoComplete="email" aria-invalid={Boolean(fieldError("email"))} />
+            </Field>
+            <div className="sm:col-span-2">
+              <Field label="Full address" name="address" error={fieldError("address")} hint="House or flat number, street, area and a nearby landmark.">
+                <textarea
+                  id="address"
+                  name="address"
+                  defaultValue={kept("address")}
+                  className="field min-h-24"
+                  autoComplete="street-address"
+                  required
+                  aria-invalid={Boolean(fieldError("address"))}
+                />
+              </Field>
+            </div>
+            <div className="sm:col-span-2">
+              <Field label="Note for delivery (optional)" name="notes" error={fieldError("notes")}>
+                <input id="notes" name="notes" defaultValue={kept("notes")} className="field" maxLength={300} placeholder="For example: call before delivery" />
+              </Field>
+            </div>
+          </div>
+        </section>
+
+        <section aria-labelledby="payment-title">
+          <h2 id="payment-title" className="text-3xl">
+            How would you like to pay?
+          </h2>
+          <fieldset className="mt-5 space-y-3">
+            <legend className="sr-only">Payment method</legend>
+            {methods.map((m) => (
+              <label
+                key={m}
+                className={`flex cursor-pointer items-start gap-3 rounded-2xl border p-4 transition-colors ${
+                  method === m ? "border-ink bg-white" : "border-line bg-white/60 hover:border-ink-mute"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="paymentMethod"
+                  value={m}
+                  checked={method === m}
+                  onChange={() => setMethod(m)}
+                  className="mt-1 size-4 accent-[var(--rose)]"
+                />
+                <span>
+                  <span className="block font-medium">{PAYMENT_LABEL[m]}</span>
+                  <span className="text-sm text-ink-soft">
+                    {m === "cod"
+                      ? `Pay the rider in cash when your parcel arrives.${shipping.codFee > 0 ? ` Adds ${formatPKR(shipping.codFee)}.` : ""}`
+                      : `Send the amount now and enter the transaction ID below.${
+                          payments.advanceDiscountPercent > 0 ? ` Saves ${payments.advanceDiscountPercent}%.` : ""
+                        }`}
+                  </span>
+                </span>
+              </label>
+            ))}
+            {fieldError("paymentMethod") ? <p className="text-sm font-medium text-rose-deep">{fieldError("paymentMethod")}</p> : null}
+          </fieldset>
+
+          {method !== "cod" ? (
+            <div className="mt-4 rounded-2xl bg-blush/55 p-5">
+              <p className="font-medium">
+                Send {formatPKR(total)} to this account{city ? "" : " (choose your city first to see the final amount)"}
+              </p>
+              <dl className="mt-3 space-y-1.5">
+                {account
+                  .filter(([, value]) => value)
+                  .map(([label, value]) => (
+                    <div key={label} className="flex flex-wrap gap-x-3">
+                      <dt className="text-ink-soft">{label}</dt>
+                      <dd className="select-all font-medium">{value}</dd>
+                    </div>
+                  ))}
+              </dl>
+              <div className="mt-4">
+                <Field label="Transaction ID" name="paymentRef" error={fieldError("paymentRef")} hint="The reference number shown after you send the payment.">
+                  <input id="paymentRef" name="paymentRef" defaultValue={kept("paymentRef")} className="field" maxLength={60} autoComplete="off" aria-invalid={Boolean(fieldError("paymentRef"))} />
+                </Field>
+              </div>
+            </div>
+          ) : null}
+        </section>
+      </div>
+
+      <aside className="h-fit rounded-3xl bg-blush/50 p-5 md:p-6 lg:sticky lg:top-28">
+        <h2 className="text-2xl">Your order</h2>
+        <ul className="mt-4 space-y-3">
+          {items.map((item) => (
+            <li key={item.variantId} className="flex items-center gap-3">
+              <div className="relative aspect-[4/5] w-14 shrink-0 overflow-hidden rounded-lg bg-white">
+                {item.image ? <Image src={item.image} alt="" fill sizes="56px" className="object-cover" /> : null}
+                <span className="absolute -right-0 -top-0 grid min-w-5 place-items-center rounded-bl-lg bg-ink px-1 text-xs leading-5 text-milk">
+                  {item.qty}
+                </span>
+              </div>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[0.95rem]">{item.name}</p>
+                <p className="text-sm text-ink-mute">{[item.color, item.size].filter(Boolean).join(", ")}</p>
+                {unavailable.has(item.variantId) ? <p className="text-sm font-medium text-rose-deep">Not enough stock</p> : null}
+              </div>
+              <span className="shrink-0 text-[0.95rem]">{formatPKR(item.price * item.qty)}</span>
+            </li>
+          ))}
+        </ul>
+
+        <div className="mt-5 border-t border-ink/10 pt-5">
+          <label className="label" htmlFor="coupon-input">
+            Discount code
+          </label>
+          <div className="flex gap-2">
+            <input
+              id="coupon-input"
+              className="field uppercase placeholder:normal-case"
+              value={couponInput}
+              onChange={(e) => {
+                setCouponInput(e.target.value);
+                if (coupon) setCoupon(null);
+              }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") {
+                  e.preventDefault();
+                  applyCoupon();
+                }
+              }}
+              placeholder="Enter code"
+              autoComplete="off"
+            />
+            <button type="button" className="btn btn-ink" onClick={applyCoupon} disabled={checking || !couponInput.trim()}>
+              {checking ? "Checking…" : "Apply"}
+            </button>
+          </div>
+          <p className="mt-1.5 min-h-5 text-sm" aria-live="polite">
+            {fieldError("coupon") ? (
+              <span className="font-medium text-rose-deep">{fieldError("coupon")}</span>
+            ) : coupon ? (
+              <span className={coupon.ok ? "text-ink" : "font-medium text-rose-deep"}>{coupon.message}</span>
+            ) : null}
+          </p>
+        </div>
+
+        <dl className="mt-3 space-y-2 border-t border-ink/10 pt-5">
+          <div className="flex justify-between">
+            <dt>Subtotal</dt>
+            <dd>{formatPKR(subtotal)}</dd>
+          </div>
+          {couponDiscount > 0 ? (
+            <div className="flex justify-between text-rose-deep">
+              <dt>Discount ({coupon?.code})</dt>
+              <dd>-{formatPKR(couponDiscount)}</dd>
+            </div>
+          ) : null}
+          {advanceDiscount > 0 ? (
+            <div className="flex justify-between text-rose-deep">
+              <dt>Advance payment saving</dt>
+              <dd>-{formatPKR(advanceDiscount)}</dd>
+            </div>
+          ) : null}
+          <div className="flex justify-between">
+            <dt>Delivery{city ? ` to ${city}` : ""}</dt>
+            <dd>{delivery === null ? "Choose a city" : delivery === 0 ? "Free" : formatPKR(delivery)}</dd>
+          </div>
+          <div className="flex items-baseline justify-between border-t border-ink/10 pt-3 text-lg font-medium">
+            <dt>Total</dt>
+            <dd className="text-2xl">{formatPKR(total)}</dd>
+          </div>
+        </dl>
+
+        <button type="submit" className="btn btn-rose mt-5 h-14 w-full text-base" disabled={pending}>
+          {pending ? "Placing your order…" : method === "cod" ? "Place order, pay on delivery" : "Place order"}
+        </button>
+        <p className="mt-3 text-center text-sm text-ink-soft">
+          Ships in a plain box within one working day. Arrives in {shipping.deliveryDays}.
+        </p>
+      </aside>
+    </form>
+  );
+}
+
+function Field({
+  label,
+  name,
+  error,
+  hint,
+  children,
+}: {
+  label: string;
+  name: string;
+  error?: string;
+  hint?: string;
+  children: React.ReactNode;
+}) {
+  return (
+    <div>
+      <label className="label" htmlFor={name}>
+        {label}
+      </label>
+      {children}
+      {error ? (
+        <p className="mt-1.5 text-sm font-medium text-rose-deep">{error}</p>
+      ) : hint ? (
+        <p className="mt-1.5 text-sm text-ink-mute">{hint}</p>
+      ) : null}
+    </div>
+  );
+}

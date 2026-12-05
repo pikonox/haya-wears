@@ -1,26 +1,287 @@
 @import "tailwindcss";
 
+/*
+ * Colours come from Admin > Settings > Theme and are written onto <html> by the
+ * root layout. The values below are only the fallback.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --ink: #2a0f1f;
+  --rose: #c8245c;
+  --rose-deep: #8e1340;
+  --blush: #f8dcdc;
+  --milk: #fff8f5;
+  --gold: #b98a3e;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-ink: var(--ink);
+  --color-rose: var(--rose);
+  --color-rose-deep: var(--rose-deep);
+  --color-blush: var(--blush);
+  --color-milk: var(--milk);
+  --color-gold: var(--gold);
+  --color-ink-soft: color-mix(in oklab, var(--ink) 68%, white);
+  --color-ink-mute: color-mix(in oklab, var(--ink) 46%, white);
+  --color-line: color-mix(in oklab, var(--ink) 13%, white);
+  --font-display: var(--font-bodoni), "Bodoni 72", Didot, "Times New Roman", serif;
+  --font-sans: var(--font-jost), "Avenir Next", "Segoe UI", system-ui, sans-serif;
+  --ease-silk: cubic-bezier(0.22, 1, 0.36, 1);
+  --breakpoint-xs: 26rem;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+  }
+  body {
+    background: var(--milk);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    line-height: 1.6;
+  }
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-display);
+    font-weight: 500;
+    line-height: 1.06;
+    letter-spacing: -0.012em;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
+  }
+  :focus-visible {
+    outline: 2px solid var(--rose);
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+  ::selection {
+    background: var(--rose);
+    color: #fff;
+  }
+  button,
+  [role="button"],
+  summary {
+    cursor: pointer;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@layer components {
+  .wrap {
+    width: 100%;
+    max-width: 82rem;
+    margin-inline: auto;
+    padding-inline: 1.125rem;
+  }
+  @media (min-width: 48rem) {
+    .wrap {
+      padding-inline: 2.5rem;
+    }
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.7rem 1.6rem;
+    border-radius: 999px;
+    font-weight: 500;
+    font-size: 0.975rem;
+    letter-spacing: 0.01em;
+    transition:
+      background-color 0.25s var(--ease-silk),
+      color 0.25s var(--ease-silk),
+      border-color 0.25s var(--ease-silk),
+      transform 0.25s var(--ease-silk);
+    white-space: nowrap;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+  .btn-rose {
+    background: var(--rose);
+    color: #fff;
+  }
+  .btn-rose:hover:not(:disabled) {
+    background: var(--rose-deep);
+  }
+  .btn-ink {
+    background: var(--ink);
+    color: var(--milk);
+  }
+  .btn-ink:hover:not(:disabled) {
+    background: var(--rose-deep);
+  }
+  .btn-line {
+    border: 1px solid currentColor;
+    color: inherit;
+  }
+  .btn-line:hover:not(:disabled) {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--milk);
+  }
+  .btn-light {
+    border: 1px solid color-mix(in oklab, #fff 45%, transparent);
+    color: #fff;
+  }
+  .btn-light:hover:not(:disabled) {
+    background: #fff;
+    color: var(--ink);
+  }
+
+  .field {
+    width: 100%;
+    min-height: 3rem;
+    padding: 0.7rem 0.95rem;
+    border: 1px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: #fff;
+    color: var(--ink);
+    transition: border-color 0.2s;
+  }
+  .field:focus {
+    outline: none;
+    border-color: var(--rose);
+    box-shadow: 0 0 0 3px color-mix(in oklab, var(--rose) 18%, transparent);
+  }
+  .field::placeholder {
+    color: var(--color-ink-mute);
+  }
+  .label {
+    display: block;
+    margin-bottom: 0.35rem;
+    font-size: 0.9rem;
+    font-weight: 500;
+  }
+
+  /* Long-form content written in the admin editor. */
+  .prose-store {
+    max-width: 68ch;
+    font-size: 1.0625rem;
+    line-height: 1.75;
+  }
+  .prose-store h2 {
+    margin: 2.4rem 0 0.8rem;
+    font-size: 1.75rem;
+  }
+  .prose-store h3 {
+    margin: 1.8rem 0 0.6rem;
+    font-size: 1.3rem;
+  }
+  .prose-store p,
+  .prose-store ul,
+  .prose-store ol,
+  .prose-store table {
+    margin-bottom: 1.1rem;
+  }
+  .prose-store ul {
+    list-style: disc;
+    padding-left: 1.3rem;
+  }
+  .prose-store ol {
+    list-style: decimal;
+    padding-left: 1.3rem;
+  }
+  .prose-store li {
+    margin-bottom: 0.35rem;
+  }
+  .prose-store a {
+    color: var(--rose);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .prose-store table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.975rem;
+  }
+  .prose-store th,
+  .prose-store td {
+    padding: 0.6rem 0.8rem;
+    border-bottom: 1px solid var(--color-line);
+    text-align: left;
+  }
+  .prose-store th {
+    font-weight: 600;
+  }
+}
+
+@layer utilities {
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+@keyframes ribbon {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Hero entrance: words rise out of their own line, copy follows. Runs once, in CSS, so it never waits for JavaScript. */
+@keyframes hero-word {
+  from {
+    transform: translateY(105%) rotate(3deg);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes hero-fade {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.hero-word {
+  transform-origin: left bottom;
+  animation: hero-word 0.95s var(--ease-silk) both;
+}
+.hero-fade {
+  animation: hero-fade 0.8s var(--ease-silk) both;
+}
+
+/* Lift the WhatsApp button above the phone buy bar when that bar is showing. */
+[data-fab] {
+  transition: bottom 0.3s var(--ease-silk), transform 0.3s var(--ease-silk);
+}
+@media (max-width: 47.99rem) {
+  body:has([data-sticky-buy]) [data-fab] {
+    bottom: 5.75rem;
+  }
 }
