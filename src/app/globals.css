@@ -11,7 +11,7 @@
   --blush: #f8dcdc;
   --milk: #fff8f5;
   --gold: #b98a3e;
-  /* Derived shades. The admin panel replaces these with its own dark set (see .admin-theme). */
+  /* Derived shades. The admin panel replaces these with its own set (see .admin-theme). */
   --ink-soft: color-mix(in oklab, var(--ink) 68%, white);
   --ink-mute: color-mix(in oklab, var(--ink) 46%, white);
   --line: color-mix(in oklab, var(--ink) 13%, white);
@@ -232,54 +232,38 @@
 }
 
 /*
- * Admin panel: dark surfaces with an orange accent. It reuses the storefront's
- * colour names, so every admin screen follows without its own dark styles:
- * ink is the text, milk the page behind the panels, card a panel, blush a
- * quiet hover fill, rose the accent fill and flame the accent as text.
+ * Admin panel: white panels on a soft grey page, with an orange accent. It
+ * reuses the storefront's colour names, so every admin screen follows without
+ * its own styles: ink is the text, milk the page behind the panels, card a
+ * panel, blush a quiet hover fill, rose the accent fill and flame the accent
+ * as text. Changing the look of the whole admin means changing this block.
  */
 .admin-theme {
-  color-scheme: dark;
-  --ink: #f5f2ed;
-  --ink-soft: #b9b4ad;
-  --ink-mute: #918c85;
-  --line: #2c2c31;
-  --milk: #0c0c0e;
-  --card: #17171a;
-  --field: #101012;
-  --blush: #26262b;
-  --rose: #d4441f;
-  --rose-deep: #b93a19;
-  --flame: #ff8a5c;
-  --gold: #f2c94c;
-  accent-color: var(--rose);
-}
-/* The page behind the panel, so pulling past the end of the page shows no light strip. */
-body:has(.admin-theme) {
-  background: #0c0c0e;
-}
-/* A sheet of paper inside the admin (packing slip, Google preview) keeps the light colours. So does anything printed. */
-.admin-paper {
   color-scheme: light;
-  --ink: #1b1b1f;
+  --ink: #1a1a1e;
   --ink-soft: #55555c;
-  --ink-mute: #76767e;
-  --line: #dedee3;
+  --ink-mute: #6e6e76;
+  --line: #e3e1dc;
+  --milk: #f4f3f0;
   --card: #fff;
   --field: #fff;
+  --blush: #ecebe7;
+  --rose: #d4441f;
+  --rose-deep: #b93a19;
+  --flame: #b33616;
+  --gold: #e3ab35;
+  accent-color: var(--rose);
+}
+/* The page behind the panels, so pulling past the end of the page shows the same grey. */
+body:has(.admin-theme) {
+  background: #f4f3f0;
 }
 @media print {
   body:has(.admin-theme) {
     background: #fff;
   }
   .admin-theme {
-    color-scheme: light;
-    --ink: #1b1b1f;
-    --ink-soft: #55555c;
-    --ink-mute: #76767e;
-    --line: #dedee3;
     --milk: #fff;
-    --card: #fff;
-    --field: #fff;
   }
 }
 

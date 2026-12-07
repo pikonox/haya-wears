@@ -87,7 +87,7 @@ export default async function ProductsPage({ searchParams }: { searchParams: Sea
                 <div className="shrink-0 text-right">
                   <p className="font-medium tabular-nums">{formatPKR(p.price)}</p>
                   {p.compareAtPrice ? <p className="text-sm tabular-nums text-ink-mute line-through">{formatPKR(p.compareAtPrice)}</p> : null}
-                  <p className={`text-sm ${p.stock === 0 ? "font-medium text-red-300" : p.stock <= 5 ? "text-amber-300" : "text-ink-soft"}`}>
+                  <p className={`text-sm ${p.stock === 0 ? "font-medium text-red-700" : p.stock <= 5 ? "text-amber-700" : "text-ink-soft"}`}>
                     {p.variantCount === 0 ? "No sizes set" : p.stock === 0 ? "Sold out" : `${p.stock} in stock`}
                   </p>
                 </div>

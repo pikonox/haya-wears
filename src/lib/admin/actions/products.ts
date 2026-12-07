@@ -14,9 +14,17 @@ const variantSchema = z.object({
   id: z.number().int().positive().nullable(),
   size: requiredText(40, "Add a size."),
   color: text(60),
-  colorHex: z.union([hexColor, z.literal("")]),
+  // "E60000" and "#e00" are accepted and stored as a full code with its hash.
+  colorHex: z.preprocess((value) => {
+    if (typeof value !== "string") return value;
+    const raw = value.trim().replace(/^#/, "");
+    if (/^[0-9a-fA-F]{3}$/.test(raw)) return `#${[...raw].map((ch) => ch + ch).join("")}`.toLowerCase();
+    return /^[0-9a-fA-F]{6}$/.test(raw) ? `#${raw}`.toLowerCase() : value.trim();
+  }, z.union([hexColor, z.literal("")])),
   stock: z.coerce.number({ error: "Enter a number." }).int().min(0, "Cannot be negative.").max(1_000_000),
   sku: text(80),
+  images: z.array(imageUrl.min(1)).max(6, "Use up to 6 photos for one colour.").default([]),
+  price: optionalInt,
 });
 
 const productSchema = z.object({
@@ -72,6 +80,13 @@ export async function saveProduct(_prev: ActionState, formData: FormData): Promi
     seen.add(key);
   }
 
+  // A colour's shade, photos and price belong to the colour, so every size of it gets the same ones.
+  const colourDetails = new Map<string, { colorHex: string; images: string[]; price: number | null }>();
+  for (const v of d.variants) {
+    const key = v.color.toLowerCase();
+    if (!colourDetails.has(key)) colourDetails.set(key, { colorHex: v.colorHex, images: v.images, price: v.price && v.price > 0 ? v.price : null });
+  }
+
   const now = Date.now();
   const fields = {
     name: d.name,
@@ -106,9 +121,9 @@ export async function saveProduct(_prev: ActionState, formData: FormData): Promi
       id: v.id && existingIds.has(v.id) ? v.id : newVariantId++,
       size: v.size,
       color: v.color,
-      colorHex: v.colorHex,
       stock: v.stock,
       sku: v.sku,
+      ...colourDetails.get(v.color.toLowerCase())!,
     }));
 
     // The product and all its sizes are one document, so this save is all-or-nothing.

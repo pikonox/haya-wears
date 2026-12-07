@@ -45,7 +45,7 @@ export function ProductCard({ product, priority = false }: { product: Card; prio
         </div>
         <div className="mt-3 space-y-1">
           <h3 className="font-sans text-[0.975rem] font-normal leading-snug tracking-normal">{product.name}</h3>
-          <Price price={product.price} compareAt={product.compareAtPrice} />
+          <Price price={product.price} compareAt={product.compareAtPrice} from={product.priceVaries} />
         </div>
       </Link>
       <div className="mt-2 flex items-center justify-between gap-2">

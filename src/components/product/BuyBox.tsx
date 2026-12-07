@@ -5,8 +5,10 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Minus, Plus } from "lucide-react";
 import { addToCart, setCartOpen } from "@/lib/cart";
 import { formatPKR, whatsappLink } from "@/lib/pk";
+import { useColour } from "./ColourChoice";
 
-export type BuyVariant = { id: number; size: string; color: string; colorHex: string; stock: number };
+/** `price` and `image` are already worked out for the variant: its colour's own, or the product's. */
+export type BuyVariant = { id: number; size: string; color: string; colorHex: string; stock: number; price: number; image: string };
 
 export function BuyBox({
   product,
@@ -29,7 +31,8 @@ export function BuyBox({
     return [...seen.values()];
   }, [variants]);
 
-  const [color, setColor] = useState(() => (colors.find((c) => c.inStock) ?? colors[0])?.name ?? "");
+  // The colour is shared with the photos and the price above, which change with it.
+  const { colour: color, setColour: setColor } = useColour();
   const sizes = useMemo(() => variants.filter((v) => v.color === color), [variants, color]);
   const [size, setSize] = useState(() => (sizes.length === 1 && sizes[0].stock > 0 ? sizes[0].size : ""));
   const [qty, setQty] = useState(1);
@@ -42,6 +45,8 @@ export function BuyBox({
   const selected = sizes.find((v) => v.size === size) ?? null;
   const soldOut = variants.every((v) => v.stock <= 0);
   const max = selected?.stock ?? 10;
+  // Every size of a colour costs the same, so the price is known before a size is picked.
+  const unitPrice = selected?.price ?? sizes[0]?.price ?? product.price;
 
   useEffect(() => {
     const el = buttonRef.current;
@@ -77,10 +82,10 @@ export function BuyBox({
       productId: product.id,
       slug: product.slug,
       name: product.name,
-      image: product.image,
+      image: selected.image || product.image,
       size: selected.size,
       color: selected.color,
-      price: product.price,
+      price: selected.price,
       qty,
       max: selected.stock,
     });
@@ -210,7 +215,7 @@ export function BuyBox({
             </>
           ) : (
             <>
-              Add to bag <span className="font-normal opacity-85">{formatPKR(product.price * qty)}</span>
+              Add to bag <span className="font-normal opacity-85">{formatPKR(unitPrice * qty)}</span>
             </>
           )}
         </button>
@@ -243,7 +248,7 @@ export function BuyBox({
               <p className="text-sm text-ink-mute">{[color, size || "Choose size"].filter(Boolean).join(", ")}</p>
             </div>
             <button type="button" onClick={add} className="btn btn-rose shrink-0">
-              Add <span className="font-normal opacity-85">{formatPKR(product.price * qty)}</span>
+              Add <span className="font-normal opacity-85">{formatPKR(unitPrice * qty)}</span>
             </button>
           </div>
         </div>

@@ -60,6 +60,14 @@ export default async function ProductEditPage({
   const { product, variants } = data;
   const saved = typeof sp.saved === "string" ? sp.saved : "";
 
+  // Sizes of the same colour are edited together in the form; `group` says which rows belong together.
+  const groups: string[] = [];
+  const groupOf = (color: string) => {
+    const key = color.trim().toLowerCase();
+    if (!groups.includes(key)) groups.push(key);
+    return groups.indexOf(key);
+  };
+
   const initial: ProductValues = {
     id: product.id,
     name: product.name,
@@ -79,7 +87,17 @@ export default async function ProductEditPage({
     isBestSeller: product.isBestSeller,
     seoTitle: product.seoTitle,
     seoDescription: product.seoDescription,
-    variants: variants.map((v) => ({ id: v.id, size: v.size, color: v.color, colorHex: v.colorHex, stock: String(v.stock), sku: v.sku })),
+    variants: variants.map((v) => ({
+      id: v.id,
+      group: groupOf(v.color),
+      size: v.size,
+      color: v.color,
+      colorHex: v.colorHex,
+      stock: String(v.stock),
+      sku: v.sku,
+      images: v.images ?? [],
+      price: v.price ? String(v.price) : "",
+    })),
   };
 
   return (

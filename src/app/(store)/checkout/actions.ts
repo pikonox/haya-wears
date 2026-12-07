@@ -7,7 +7,7 @@ import { z } from "zod";
 import { db, nextId, withId } from "@/db";
 import type { Coupon, Order } from "@/db/schema";
 import { CITIES, PAYMENT_METHODS, normalizePhone, type PaymentMethod } from "@/lib/pk";
-import { calcDiscount, calcShipping } from "@/lib/pricing";
+import { calcDiscount, calcShipping, variantImage, variantPrice } from "@/lib/pricing";
 import { getSettingsFresh } from "@/lib/settings";
 import type { PaymentSettings } from "@/lib/settings-schema";
 
@@ -177,7 +177,7 @@ async function submitOrder(formData: FormData): Promise<CheckoutState | null> {
     const { variant, product } = byId.get(id)!;
     return { variant, product, qty: wanted.get(id)! };
   });
-  const subtotal = lines.reduce((sum, l) => sum + l.product.price * l.qty, 0);
+  const subtotal = lines.reduce((sum, l) => sum + variantPrice(l.product, l.variant) * l.qty, 0);
 
   const coupon = input.coupon ? await findCoupon(input.coupon) : null;
   if (input.coupon) {
@@ -255,8 +255,8 @@ async function submitOrder(formData: FormData): Promise<CheckoutState | null> {
         name: l.product.name,
         size: l.variant.size,
         color: l.variant.color,
-        image: l.product.images[0] ?? "",
-        price: l.product.price,
+        image: variantImage(l.product, l.variant),
+        price: variantPrice(l.product, l.variant),
         qty: l.qty,
       })),
       createdAt: now,

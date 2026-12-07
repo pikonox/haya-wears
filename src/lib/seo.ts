@@ -4,6 +4,7 @@ import { shareImage } from "./cloudinary-url";
 import { absoluteUrl, SITE_URL } from "./site";
 import { toWhatsAppNumber } from "./pk";
 import { plainText } from "./markdown";
+import { openingPrice } from "./pricing";
 
 type Json = Record<string, unknown>;
 
@@ -107,7 +108,8 @@ export function productLd(p: ProductDetail, s: AllSettings): Json {
       "@type": "Offer",
       url,
       priceCurrency: "PKR",
-      price: p.price,
+      // The price the page opens on. Colours can have their own.
+      price: openingPrice(p),
       availability: inStock ? "https://schema.org/InStock" : "https://schema.org/OutOfStock",
       itemCondition: "https://schema.org/NewCondition",
       seller: { "@id": `${SITE_URL}/#store` },

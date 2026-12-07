@@ -2,6 +2,7 @@ import "server-only";
 import { cacheLife, cacheTag } from "next/cache";
 import { db } from "@/db";
 import type { Category, Page, Product, Variant } from "@/db/schema";
+import { variantPrice } from "@/lib/pricing";
 
 /**
  * Storefront reads. Everything here is cached and tagged; admin actions call
@@ -14,7 +15,10 @@ export type ProductCard = {
   id: number;
   slug: string;
   name: string;
+  /** The lowest price among the colours. */
   price: number;
+  /** True when some colours cost more than `price`, so listings say "From". */
+  priceVaries: boolean;
   compareAtPrice: number | null;
   image: string;
   hoverImage: string;
@@ -106,11 +110,13 @@ export async function getProductCards(): Promise<ProductCard[]> {
         if (v.color && !colors.some((c) => c.name === v.color)) colors.push({ name: v.color, hex: v.colorHex });
       }
       const rating = ratings.get(p.id);
+      const prices = vs.length ? vs.map((v) => variantPrice(p, v)) : [p.price];
       return {
         id: p.id,
         slug: p.slug,
         name: p.name,
-        price: p.price,
+        price: Math.min(...prices),
+        priceVaries: Math.max(...prices) > Math.min(...prices),
         compareAtPrice: p.compareAtPrice,
         image: p.images[0] ?? "",
         hoverImage: p.images[1] ?? "",

@@ -58,7 +58,7 @@ export function HomeContentForm({ initial }: { initial: HomeSettings }) {
       </Card>
 
       <Card title="Moving ribbon" description="Short reassurances that scroll across the page under the hero.">
-        {listError("ribbon") && <p className="mb-3 text-sm text-red-300">{listError("ribbon")}</p>}
+        {listError("ribbon") && <p className="mb-3 text-sm text-red-700">{listError("ribbon")}</p>}
         <RepeatableList<string>
           items={values.ribbon}
           onChange={(items) => set("ribbon", items)}
@@ -73,7 +73,7 @@ export function HomeContentForm({ initial }: { initial: HomeSettings }) {
       </Card>
 
       <Card title="Three promises" description="The reasons to trust the store: packaging, payment, exchange.">
-        {listError("promises") && <p className="mb-3 text-sm text-red-300">{listError("promises")}</p>}
+        {listError("promises") && <p className="mb-3 text-sm text-red-700">{listError("promises")}</p>}
         <RepeatableList
           items={values.promises}
           onChange={(items) => set("promises", items)}
@@ -126,7 +126,7 @@ export function HomeContentForm({ initial }: { initial: HomeSettings }) {
       </Card>
 
       <Card title="Customer quotes" description="Use real feedback from your customers, with their permission.">
-        {listError("testimonials") && <p className="mb-3 text-sm text-red-300">{listError("testimonials")}</p>}
+        {listError("testimonials") && <p className="mb-3 text-sm text-red-700">{listError("testimonials")}</p>}
         <RepeatableList
           items={values.testimonials}
           onChange={(items) => set("testimonials", items)}
@@ -155,7 +155,7 @@ export function HomeContentForm({ initial }: { initial: HomeSettings }) {
       </Card>
 
       <Card title="Questions and answers" description="Shown on the homepage. Google can also show these under your search result.">
-        {listError("faqs") && <p className="mb-3 text-sm text-red-300">{listError("faqs")}</p>}
+        {listError("faqs") && <p className="mb-3 text-sm text-red-700">{listError("faqs")}</p>}
         <RepeatableList
           items={values.faqs}
           onChange={(items) => set("faqs", items)}

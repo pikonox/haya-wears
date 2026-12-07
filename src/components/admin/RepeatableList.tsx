@@ -91,7 +91,7 @@ function RowButton({
       title={label}
       disabled={disabled}
       onClick={onClick}
-      className={`grid h-9 w-9 place-items-center rounded-lg border border-line bg-card text-ink-soft disabled:opacity-35 ${danger ? "hover:border-red-400 hover:text-red-300" : "hover:border-rose hover:text-flame"}`}
+      className={`grid h-9 w-9 place-items-center rounded-lg border border-line bg-card text-ink-soft disabled:opacity-35 ${danger ? "hover:border-red-400 hover:text-red-700" : "hover:border-rose hover:text-flame"}`}
     >
       {children}
     </button>

@@ -38,6 +38,10 @@ export type Variant = {
   colorHex: string;
   stock: number;
   sku: string;
+  /** Photos of this colour, repeated on every size of the colour. Missing or empty: the product's photos are used. */
+  images?: string[];
+  /** Price of this colour in whole rupees, repeated on every size of the colour. Missing or null: the product's price is used. */
+  price?: number | null;
 };
 
 export type Product = {

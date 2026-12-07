@@ -37,7 +37,7 @@ function Change({ now, before }: { now: number; before: number }) {
   const down = change < 0;
   return (
     <span
-      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.8rem] font-semibold ${down ? "bg-red-400/15 text-red-300" : "bg-emerald-400/15 text-emerald-300"}`}
+      className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[0.8rem] font-semibold ${down ? "bg-red-100 text-red-800" : "bg-emerald-100 text-emerald-800"}`}
     >
       {down ? <ArrowDownRight size={14} aria-hidden /> : <ArrowUpRight size={14} aria-hidden />}
       {Math.abs(change)}%<span className="sr-only">{down ? " lower" : " higher"} than yesterday</span>
@@ -49,14 +49,14 @@ function Change({ now, before }: { now: number; before: number }) {
 function StockDial({ score }: { score: number }) {
   const angle = (Math.PI * score) / 100;
   const knob = { x: 100 - 80 * Math.cos(angle), y: 100 - 80 * Math.sin(angle) };
-  const colour = score >= 90 ? "#6fd39a" : score >= 70 ? "#f2c94c" : "#ff8a80";
+  const colour = score >= 90 ? "#2f9e69" : score >= 70 ? "#d9a02b" : "#d9483b";
   return (
     <svg viewBox="0 0 200 112" className="mx-auto mt-3 block w-full max-w-[15rem]" aria-hidden>
       <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke="var(--blush)" strokeWidth="14" strokeLinecap="round" />
       {score > 0 && (
         <path d="M20 100 A80 80 0 0 1 180 100" fill="none" stroke={colour} strokeWidth="14" strokeLinecap="round" pathLength={100} strokeDasharray={`${score} 100`} />
       )}
-      <circle cx={knob.x} cy={knob.y} r="8" fill="#fff" stroke="var(--card)" strokeWidth="3" />
+      <circle cx={knob.x} cy={knob.y} r="8" fill="var(--ink)" stroke="var(--card)" strokeWidth="3" />
     </svg>
   );
 }
@@ -76,7 +76,7 @@ function StockByCategory({ stock }: { stock: Dashboard["stock"] }) {
               {/* The slot is the busiest category; the block is this one against it. */}
               <span
                 aria-hidden
-                className="relative block h-40 overflow-hidden rounded-xl bg-milk bg-[repeating-linear-gradient(135deg,rgb(255_255_255/0.035)_0_2px,transparent_2px_7px)]"
+                className="relative block h-40 overflow-hidden rounded-xl bg-milk bg-[repeating-linear-gradient(135deg,rgb(0_0_0/0.045)_0_2px,transparent_2px_7px)]"
               >
                 <span
                   className="absolute inset-x-0 bottom-0 rounded-xl bg-gold transition-[filter] group-hover:brightness-110"
@@ -92,7 +92,7 @@ function StockByCategory({ stock }: { stock: Dashboard["stock"] }) {
               <span aria-hidden className="mt-2 block truncate text-center text-[0.8rem] text-ink-soft group-hover:text-ink">
                 {c.name}
               </span>
-              <span aria-hidden className={`block truncate text-center text-xs ${c.soldOut ? "text-red-300" : "text-ink-mute"}`}>
+              <span aria-hidden className={`block truncate text-center text-xs ${c.soldOut ? "text-red-700" : "text-ink-mute"}`}>
                 {c.soldOut ? `${c.soldOut} sold out` : `${c.products} ${c.products === 1 ? "product" : "products"}`}
               </span>
             </Link>
@@ -110,7 +110,7 @@ export default async function DashboardPage() {
   const date = new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Karachi", weekday: "long", day: "numeric", month: "long" }).format(new Date());
 
   const tiles = [
-    { label: "Orders today", value: data.today.orders, href: "/admin/orders", mark: "bg-emerald-400" },
+    { label: "Orders today", value: data.today.orders, href: "/admin/orders", mark: "bg-emerald-500" },
     { label: "New orders to confirm", value: data.pendingOrders, href: "/admin/orders?status=pending", mark: data.pendingOrders ? "bg-rose" : "bg-ink-mute" },
     { label: "Payments to check", value: data.awaitingPayment, href: "/admin/orders", mark: data.awaitingPayment ? "bg-rose" : "bg-ink-mute" },
     { label: "Reviews to check", value: data.pendingReviews, href: "/admin/reviews", mark: data.pendingReviews ? "bg-rose" : "bg-ink-mute" },
@@ -120,10 +120,10 @@ export default async function DashboardPage() {
   const score = sizes ? Math.round(((sizes - soldOut) / sizes) * 100) : 0;
   const health =
     score >= 90
-      ? { word: "Healthy", icon: CircleCheck, tone: "bg-emerald-400/15 text-emerald-300" }
+      ? { word: "Healthy", icon: CircleCheck, tone: "bg-emerald-100 text-emerald-800" }
       : score >= 70
-        ? { word: "Keep an eye", icon: CircleAlert, tone: "bg-amber-400/15 text-amber-300" }
-        : { word: "Restock soon", icon: TriangleAlert, tone: "bg-red-400/15 text-red-300" };
+        ? { word: "Keep an eye", icon: CircleAlert, tone: "bg-amber-100 text-amber-800" }
+        : { word: "Restock soon", icon: TriangleAlert, tone: "bg-red-100 text-red-800" };
   const HealthIcon = health.icon;
 
   return (
@@ -200,7 +200,7 @@ export default async function DashboardPage() {
                     <span className="block truncate text-[0.82rem] text-ink-soft group-hover:text-ink">{p.name}</span>
                     <span className="flex items-baseline gap-2 whitespace-nowrap">
                       <span className="font-medium">{formatPKR(p.price)}</span>
-                      {p.units !== undefined && <span className="text-[0.82rem] text-emerald-300">{p.units} sold</span>}
+                      {p.units !== undefined && <span className="text-[0.82rem] text-emerald-700">{p.units} sold</span>}
                     </span>
                   </span>
                 </Link>
@@ -271,7 +271,7 @@ export default async function DashboardPage() {
                       <span className="block truncate text-[0.95rem]">{v.name}</span>
                       <span className="block truncate text-sm text-ink-mute">{[v.size, v.color].filter(Boolean).join(", ")}</span>
                     </span>
-                    <span className={`shrink-0 text-sm font-semibold ${v.stock === 0 ? "text-red-300" : "text-amber-300"}`}>
+                    <span className={`shrink-0 text-sm font-semibold ${v.stock === 0 ? "text-red-700" : "text-amber-700"}`}>
                       {v.stock === 0 ? "Sold out" : `${v.stock} left`}
                     </span>
                   </Link>

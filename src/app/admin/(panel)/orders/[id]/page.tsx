@@ -128,7 +128,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               {order.paymentRef && <Info label="Transaction reference from customer" value={order.paymentRef} wide />}
             </dl>
             {order.paymentStatus === "awaiting_verification" && (
-              <p className="mt-3 rounded-xl bg-amber-400/10 px-3 py-2 text-sm text-amber-200">
+              <p className="mt-3 rounded-xl bg-amber-50 px-3 py-2 text-sm text-amber-900">
                 Check your account for {formatPKR(order.total)} with this reference, then set payment to “Paid” on the right.
               </p>
             )}

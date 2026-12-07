@@ -47,7 +47,7 @@ function FieldWrap({
       </div>
       {children}
       {error ? (
-        <p id={`${id}-error`} className="mt-1 text-sm text-red-300">
+        <p id={`${id}-error`} className="mt-1 text-sm text-red-700">
           {error}
         </p>
       ) : hint ? (
@@ -242,7 +242,7 @@ export function Toggle({
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors ${checked ? "bg-rose" : "bg-white/20"}`}
+        className={`relative mt-0.5 h-7 w-12 shrink-0 rounded-full transition-colors ${checked ? "bg-rose" : "bg-zinc-300"}`}
       >
         <span
           aria-hidden
@@ -259,7 +259,7 @@ export function Toggle({
 
 function Count({ length, max }: { length: number; max: number }) {
   return (
-    <span className={length > max ? "font-medium text-red-300" : undefined}>
+    <span className={length > max ? "font-medium text-red-700" : undefined}>
       {length} / {max}
     </span>
   );
@@ -292,7 +292,7 @@ export function SaveBar({
         {pending ? "Saving…" : label}
       </button>
       {children}
-      <p aria-live="polite" className={`min-w-0 flex-1 text-[0.95rem] ${state.ok ? "text-emerald-300" : "text-red-300"}`}>
+      <p aria-live="polite" className={`min-w-0 flex-1 text-[0.95rem] ${state.ok ? "text-emerald-700" : "text-red-700"}`}>
         {!pending && state.message}
       </p>
     </div>

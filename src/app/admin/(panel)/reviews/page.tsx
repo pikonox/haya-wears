@@ -31,7 +31,7 @@ export default async function ReviewsPage() {
       ) : (
         <ul className="space-y-3">
           {reviews.map((r) => (
-            <li key={r.id} className={`rounded-2xl border bg-card p-4 sm:p-5 ${r.isApproved ? "border-line" : "border-amber-400/50"}`}>
+            <li key={r.id} className={`rounded-2xl border bg-card p-4 sm:p-5 ${r.isApproved ? "border-line" : "border-amber-300"}`}>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
                 <span className="text-gold" role="img" aria-label={`${r.rating} out of 5 stars`}>
                   {"★".repeat(r.rating)}

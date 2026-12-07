@@ -35,7 +35,7 @@ type Popup = "more" | "search" | "account" | null;
 
 const ROUND_BUTTON =
   "relative grid size-12 shrink-0 place-items-center rounded-full border border-line bg-card text-ink-soft transition-colors hover:border-ink-mute hover:text-ink";
-const POPUP = "absolute top-full z-40 mt-2 rounded-3xl border border-line bg-card p-2 shadow-2xl shadow-black/60";
+const POPUP = "absolute top-full z-40 mt-2 rounded-3xl border border-line bg-card p-2 shadow-xl shadow-black/10";
 const POPUP_ROW = "flex min-h-11 w-full items-center gap-3 rounded-2xl px-3 text-left text-[0.95rem] text-ink-soft hover:bg-blush hover:text-ink";
 
 export function AdminShell({
@@ -357,7 +357,7 @@ export function AdminShell({
       {/* Phone drawer */}
       {drawer && (
         <div className="fixed inset-0 z-40 lg:hidden print:hidden" role="dialog" aria-modal="true" aria-label="Menu">
-          <button type="button" aria-label="Close menu" onClick={() => setDrawer(false)} className="absolute inset-0 bg-black/65" />
+          <button type="button" aria-label="Close menu" onClick={() => setDrawer(false)} className="absolute inset-0 bg-black/40" />
           <div className="absolute inset-y-0 left-0 w-[min(19rem,86vw)] border-r border-line bg-card shadow-xl">
             <button
               type="button"

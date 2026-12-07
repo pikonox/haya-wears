@@ -156,7 +156,7 @@ export function ImageUploader({
         <p className="mt-1 text-sm text-ink-mute">Remove the image to upload a different one.</p>
       )}
       {(problem || error) && (
-        <p role="alert" className="mt-1.5 text-sm text-red-300">
+        <p role="alert" className="mt-1.5 text-sm text-red-700">
           {problem || error}
         </p>
       )}
