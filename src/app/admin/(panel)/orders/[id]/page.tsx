@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { SendToNovaxButton } from "@/components/admin/DeliveryForms";
 import { OrderUpdateForm } from "@/components/admin/OrderUpdateForm";
 import { Card, PageHeader, PaymentBadge, StatusBadge, Thumb, formatDateTime } from "@/components/admin/ui";
 import { getOrder } from "@/lib/admin/queries";
 import { requireAdmin } from "@/lib/auth";
-import { ORDER_STATUS_LABEL, PAYMENT_LABEL, formatPKR, whatsappLink, type OrderStatus, type PaymentMethod } from "@/lib/pk";
+import { getNovaxConfig, novaxReady } from "@/lib/novax";
+import { ORDER_STATUS_LABEL, PAYMENT_LABEL, formatPKR, trackingLink, whatsappLink, type OrderStatus, type PaymentMethod } from "@/lib/pk";
 import { getSettingsFresh } from "@/lib/settings";
 
 export const metadata: Metadata = { title: "Order" };
@@ -17,9 +19,14 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const orderId = Number(id);
   if (!Number.isInteger(orderId) || orderId <= 0) notFound();
 
-  const [data, settings] = await Promise.all([getOrder(orderId), getSettingsFresh()]);
+  const [data, settings, novax] = await Promise.all([getOrder(orderId), getSettingsFresh(), getNovaxConfig()]);
   if (!data) notFound();
   const { order, items } = data;
+  const delivery = order.delivery;
+  const withNovax = delivery?.state === "sent";
+  const failed = delivery?.state === "failed";
+  const canSend = !withNovax && !["cancelled", "returned", "delivered"].includes(order.status);
+  const novaxTracking = order.courier === "NovaX" ? trackingLink(order.courier, order.trackingNumber) : null;
 
   const firstName = order.customerName.split(" ")[0];
   const statusLine: Record<string, string> = {
@@ -135,9 +142,68 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
           </Card>
         </div>
 
-        <div>
-          <Card title="Update this order" className="lg:sticky lg:top-6">
+        <div className="space-y-5 lg:sticky lg:top-6 lg:self-start">
+          {(novaxReady(novax) || delivery) && (
+            <Card title="Delivery with NovaX">
+              {withNovax ? (
+                <div className="space-y-3">
+                  <dl className="grid gap-y-3">
+                    <Info label="Parcel status" value={delivery.status || "Sent to NovaX, waiting for pickup"} />
+                    <Info
+                      label="Tracking number"
+                      value={
+                        novaxTracking ? (
+                          <a href={novaxTracking} target="_blank" rel="noreferrer" className="text-flame hover:underline">
+                            {order.trackingNumber}
+                          </a>
+                        ) : (
+                          "NovaX has not given one yet"
+                        )
+                      }
+                    />
+                  </dl>
+                  {delivery.events.length > 0 && (
+                    <ol className="space-y-1.5 border-t border-line pt-3 text-sm">
+                      {delivery.events
+                        .slice()
+                        .reverse()
+                        .map((event) => (
+                          <li key={`${event.at}-${event.status}`} className="flex justify-between gap-3">
+                            <span>{event.status}</span>
+                            <span className="shrink-0 text-ink-mute">{formatDateTime(event.at)}</span>
+                          </li>
+                        ))}
+                    </ol>
+                  )}
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {delivery?.state === "sending" && <p className="text-sm text-ink-soft">This order is being sent to NovaX. Reload the page in a moment.</p>}
+                  {!delivery && (
+                    <p className="text-sm text-ink-soft">
+                      {novax.autoBook && order.status === "pending"
+                        ? "This order goes to NovaX when you mark it confirmed. You can also send it now."
+                        : "This order has not been sent to NovaX."}
+                    </p>
+                  )}
+                  {canSend && novaxReady(novax) ? (
+                    <SendToNovaxButton
+                      orderId={order.id}
+                      label={failed ? "Try again" : "Send to NovaX"}
+                      failure={failed ? `NovaX did not take this order: ${delivery.reply}` : ""}
+                    />
+                  ) : (
+                    failed && <p className="rounded-xl bg-red-50 px-3 py-2 text-sm text-red-900">NovaX did not take this order: {delivery.reply}</p>
+                  )}
+                </div>
+              )}
+            </Card>
+          )}
+
+          <Card title="Update this order">
             <OrderUpdateForm
+              // NovaX fills in the courier and tracking number; open the form again with them.
+              key={`${delivery?.state ?? "none"}-${delivery?.sentAt ?? 0}-${order.trackingNumber}`}
               initial={{
                 id: order.id,
                 status: order.status as OrderStatus,

@@ -84,6 +84,24 @@ export type OrderItem = {
   qty: number;
 };
 
+/** One step of a parcel's journey, as the delivery company reported it. */
+export type DeliveryEvent = { at: number; status: string };
+
+/** The booking of an order with the delivery company (NovaX). */
+export type OrderDelivery = {
+  provider: "novax";
+  /** sending: being sent right now. sent: NovaX accepted it. failed: NovaX refused it or could not be reached. */
+  state: "sending" | "sent" | "failed";
+  sentAt: number;
+  /** What NovaX answered, or why the order could not be sent. Shown to the admin as is. */
+  reply: string;
+  /** NovaX's own words for where the parcel is, e.g. "Parcel out for delivery". */
+  status: string;
+  statusAt: number;
+  /** Newest last. */
+  events: DeliveryEvent[];
+};
+
 export type Order = {
   id: number;
   number: string;
@@ -111,6 +129,8 @@ export type Order = {
   courier: string;
   trackingNumber: string;
   adminNotes: string;
+  /** Missing until the order is sent to the delivery company. */
+  delivery?: OrderDelivery;
   items: OrderItem[];
   createdAt: number;
   updatedAt: number;

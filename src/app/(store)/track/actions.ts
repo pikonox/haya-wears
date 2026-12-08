@@ -14,6 +14,6 @@ export async function trackOrder(_prev: TrackState, formData: FormData): Promise
   const order = await db().orders.findOne({ number, phone }, { projection: { _id: 0 } });
   if (!order) return { message: "No order matches that number and mobile number. Check both and try again." };
 
-  // Never send internal notes or the access token to the browser.
-  return { message: "", order: { ...order, adminNotes: "", accessToken: "" }, items: order.items };
+  // Never send internal notes, the access token or the delivery company's replies to the browser.
+  return { message: "", order: { ...order, adminNotes: "", accessToken: "", delivery: undefined }, items: order.items };
 }

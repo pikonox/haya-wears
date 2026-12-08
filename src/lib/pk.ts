@@ -157,7 +157,16 @@ export const PAYMENT_STATUS_LABEL: Record<string, string> = {
   refunded: "Refunded",
 };
 
-export const COURIERS = ["TCS", "Leopards", "M&P", "PostEx", "Trax", "BlueEx", "Call Courier", "Pakistan Post"];
+export const COURIERS = ["NovaX", "TCS", "Leopards", "M&P", "PostEx", "Trax", "BlueEx", "Call Courier", "Pakistan Post"];
+
+/** A page where the customer can follow the parcel, for couriers that have one we know. */
+export function trackingLink(courier: string, trackingNumber: string): string | null {
+  if (!trackingNumber) return null;
+  if (courier.trim().toLowerCase() === "novax") {
+    return `https://novaxlogistics.com/tracking.html?awb=${encodeURIComponent(trackingNumber)}`;
+  }
+  return null;
+}
 
 export function slugify(input: string): string {
   return input

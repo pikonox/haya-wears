@@ -2,7 +2,7 @@
 
 import { useActionState } from "react";
 import { trackOrder, type TrackState } from "@/app/(store)/track/actions";
-import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, type OrderStatus } from "@/lib/pk";
+import { ORDER_STATUS_LABEL, PAYMENT_STATUS_LABEL, trackingLink, type OrderStatus } from "@/lib/pk";
 import { OrderProgress, OrderSummary } from "./OrderSummary";
 
 const initial: TrackState = { message: "" };
@@ -46,6 +46,18 @@ export function TrackForm() {
                 {PAYMENT_STATUS_LABEL[state.order.paymentStatus] ?? ""}
                 {state.order.trackingNumber ? `. ${state.order.courier} tracking number ${state.order.trackingNumber}` : ""}
               </p>
+              {trackingLink(state.order.courier, state.order.trackingNumber) ? (
+                <p className="mt-2">
+                  <a
+                    href={trackingLink(state.order.courier, state.order.trackingNumber)!}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="font-medium text-rose-deep underline underline-offset-2"
+                  >
+                    Follow the parcel with {state.order.courier}
+                  </a>
+                </p>
+              ) : null}
             </div>
             <OrderProgress status={state.order.status} />
             <OrderSummary order={state.order} items={state.items} />

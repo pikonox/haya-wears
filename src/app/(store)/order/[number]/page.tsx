@@ -4,7 +4,7 @@ import { Suspense } from "react";
 import { ClearCart } from "@/components/store/ClearCart";
 import { OrderProgress, OrderSummary } from "@/components/store/OrderSummary";
 import { db } from "@/db";
-import { PAYMENT_LABEL, formatPKR, whatsappLink, type PaymentMethod } from "@/lib/pk";
+import { PAYMENT_LABEL, formatPKR, trackingLink, whatsappLink, type PaymentMethod } from "@/lib/pk";
 import { getSettings } from "@/lib/settings";
 
 export const metadata: Metadata = {
@@ -117,7 +117,14 @@ async function OrderDetails({ params, searchParams }: PageProps<"/order/[number]
               {order.trackingNumber ? (
                 <>
                   <br />
-                  {order.courier} tracking: {order.trackingNumber}
+                  {order.courier} tracking:{" "}
+                  {trackingLink(order.courier, order.trackingNumber) ? (
+                    <a href={trackingLink(order.courier, order.trackingNumber)!} target="_blank" rel="noreferrer" className="underline underline-offset-2">
+                      {order.trackingNumber}
+                    </a>
+                  ) : (
+                    order.trackingNumber
+                  )}
                 </>
               ) : null}
             </dd>

@@ -14,6 +14,7 @@ import {
   Package,
   ReceiptText,
   Search,
+  Send,
   Settings,
   TicketPercent,
   Truck,
@@ -103,6 +104,7 @@ export function AdminShell({
       title: "Setup",
       items: [
         { href: "/admin/shipping", label: "Shipping", icon: Truck },
+        { href: "/admin/delivery", label: "Delivery company", icon: Send },
         { href: "/admin/payments", label: "Payments", icon: Wallet },
         { href: "/admin/settings", label: "Settings", icon: Settings },
       ],
