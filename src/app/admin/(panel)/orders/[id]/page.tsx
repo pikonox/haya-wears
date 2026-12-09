@@ -1,12 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { SendToNovaxButton } from "@/components/admin/DeliveryForms";
+import { CancelNovaxButton, SendToNovaxButton } from "@/components/admin/DeliveryForms";
 import { OrderUpdateForm } from "@/components/admin/OrderUpdateForm";
 import { Card, PageHeader, PaymentBadge, StatusBadge, Thumb, formatDateTime } from "@/components/admin/ui";
 import { getOrder } from "@/lib/admin/queries";
 import { requireAdmin } from "@/lib/auth";
-import { getNovaxConfig, novaxReady } from "@/lib/novax";
+import { canCancelAtNovax, getNovaxConfig, novaxReady } from "@/lib/novax";
 import { ORDER_STATUS_LABEL, PAYMENT_LABEL, formatPKR, trackingLink, whatsappLink, type OrderStatus, type PaymentMethod } from "@/lib/pk";
 import { getSettingsFresh } from "@/lib/settings";
 
@@ -26,7 +26,9 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const withNovax = delivery?.state === "sent";
   const failed = delivery?.state === "failed";
   const canSend = !withNovax && !["cancelled", "returned", "delivered"].includes(order.status);
-  const novaxTracking = order.courier === "NovaX" ? trackingLink(order.courier, order.trackingNumber) : null;
+  const bookingCancelled = delivery?.state === "cancelled";
+  const awb = delivery?.awb || (order.courier === "NovaX" ? order.trackingNumber : "");
+  const novaxTracking = withNovax ? trackingLink("NovaX", awb) : null;
 
   const firstName = order.customerName.split(" ")[0];
   const statusLine: Record<string, string> = {
@@ -148,19 +150,21 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
               {withNovax ? (
                 <div className="space-y-3">
                   <dl className="grid gap-y-3">
-                    <Info label="Parcel status" value={delivery.status || "Sent to NovaX, waiting for pickup"} />
+                    <Info label="Parcel status" value={delivery.status || "Booked, waiting for pickup"} />
+                    {delivery.exception && <Info label="Reason given by NovaX" value={delivery.exception} />}
                     <Info
                       label="Tracking number"
                       value={
                         novaxTracking ? (
                           <a href={novaxTracking} target="_blank" rel="noreferrer" className="text-flame hover:underline">
-                            {order.trackingNumber}
+                            {awb}
                           </a>
                         ) : (
                           "NovaX has not given one yet"
                         )
                       }
                     />
+                    {delivery.fee ? <Info label="NovaX delivery charge" value={formatPKR(delivery.fee)} /> : null}
                   </dl>
                   {delivery.events.length > 0 && (
                     <ol className="space-y-1.5 border-t border-line pt-3 text-sm">
@@ -175,10 +179,17 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                         ))}
                     </ol>
                   )}
+                  {canCancelAtNovax(delivery) && novax.apiKey && (
+                    <div className="border-t border-line pt-3">
+                      <CancelNovaxButton orderId={order.id} />
+                      <p className="mt-2 text-sm text-ink-mute">Possible until the rider collects the parcel.</p>
+                    </div>
+                  )}
                 </div>
               ) : (
                 <div className="space-y-3">
                   {delivery?.state === "sending" && <p className="text-sm text-ink-soft">This order is being sent to NovaX. Reload the page in a moment.</p>}
+                  {bookingCancelled && <p className="text-sm text-ink-soft">The booking with NovaX was cancelled. No rider will come for this parcel.</p>}
                   {!delivery && (
                     <p className="text-sm text-ink-soft">
                       {novax.autoBook && order.status === "pending"
@@ -189,7 +200,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
                   {canSend && novaxReady(novax) ? (
                     <SendToNovaxButton
                       orderId={order.id}
-                      label={failed ? "Try again" : "Send to NovaX"}
+                      label={failed ? "Try again" : bookingCancelled ? "Book with NovaX again" : "Send to NovaX"}
                       failure={failed ? `NovaX did not take this order: ${delivery.reply}` : ""}
                     />
                   ) : (

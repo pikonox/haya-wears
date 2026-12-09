@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useId, useState, type ReactNode } from "react";
+import { useActionState, useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { useFormStatus } from "react-dom";
 import { IDLE, type ActionState, type FormAction } from "@/lib/admin/types";
 
@@ -201,9 +201,21 @@ export function SelectField({
   options: { value: string; label: string }[];
 }) {
   const id = useId();
+  const ref = useRef<HTMLSelectElement>(null);
+  // After a form action React resets the form, and the browser then shows the
+  // first option although the chosen value has not changed. Put it back.
+  useEffect(() => {
+    const el = ref.current;
+    const form = el?.form;
+    if (!el || !form) return;
+    const restore = () => setTimeout(() => (el.value = value), 0);
+    form.addEventListener("reset", restore);
+    return () => form.removeEventListener("reset", restore);
+  }, [value]);
   return (
     <FieldWrap id={id} label={label} hint={hint} error={error} className={className}>
       <select
+        ref={ref}
         id={id}
         value={value}
         onChange={(e) => onChange(e.target.value)}

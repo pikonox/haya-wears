@@ -90,16 +90,29 @@ export type DeliveryEvent = { at: number; status: string };
 /** The booking of an order with the delivery company (NovaX). */
 export type OrderDelivery = {
   provider: "novax";
-  /** sending: being sent right now. sent: NovaX accepted it. failed: NovaX refused it or could not be reached. */
-  state: "sending" | "sent" | "failed";
+  /**
+   * sending: being sent right now. sent: NovaX booked the parcel. failed: NovaX refused it
+   * or could not be reached. cancelled: the booking was cancelled before pickup.
+   */
+  state: "sending" | "sent" | "failed" | "cancelled";
   sentAt: number;
-  /** What NovaX answered, or why the order could not be sent. Shown to the admin as is. */
+  /** Why the order could not be sent. Shown to the admin as is. */
   reply: string;
   /** NovaX's own words for where the parcel is, e.g. "Parcel out for delivery". */
   status: string;
   statusAt: number;
-  /** Newest last. */
+  /** Oldest first. */
   events: DeliveryEvent[];
+  /** NovaX's parcel number for the latest booking. */
+  awb?: string;
+  /** What NovaX charges for this parcel, in rupees. */
+  fee?: number;
+  /** NovaX's reason when a delivery went wrong, e.g. why the customer refused. */
+  exception?: string;
+  /** Bookings cancelled so far. The next booking is a new parcel, not a repeat of a cancelled one. */
+  rebooks?: number;
+  /** Ids of the latest messages from NovaX, so one that is sent twice counts once. */
+  seen?: string[];
 };
 
 export type Order = {
