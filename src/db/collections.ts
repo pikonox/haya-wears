@@ -12,6 +12,26 @@ export type Doc<T> = T & { _id: number };
 /** One document per settings group (store, theme, home, shipping, payments, seo). */
 export type SettingDoc = { _id: string; value: unknown; updatedAt: number };
 
+/** What a customer typed on their latest order, kept under their email (lower case) so the next checkout can fill it in. */
+export type CustomerDoc = {
+  _id: string;
+  email: string;
+  name: string;
+  phone: string;
+  province: string;
+  city: string;
+  address: string;
+  orders: number;
+  firstOrderAt: number;
+  lastOrderAt: number;
+};
+
+/**
+ * The 6-digit code emailed to a returning customer, kept as a hash under their
+ * email. Records whose id starts with "ip:" only count requests from one address.
+ */
+export type EmailCodeDoc = { _id: string; hash: string; expiresAt: number; attempts: number; sent: number[] };
+
 export function collections(db: Db) {
   return {
     settings: db.collection<SettingDoc>("settings"),
@@ -23,6 +43,8 @@ export function collections(db: Db) {
     coupons: db.collection<Doc<Coupon>>("coupons"),
     reviews: db.collection<Doc<Review>>("reviews"),
     pages: db.collection<Doc<Page>>("pages"),
+    customers: db.collection<CustomerDoc>("customers"),
+    emailCodes: db.collection<EmailCodeDoc>("emailCodes"),
   };
 }
 

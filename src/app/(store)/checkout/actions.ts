@@ -5,6 +5,7 @@ import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { db, nextId, withId } from "@/db";
+import { rememberCustomer } from "@/lib/customers";
 import type { Coupon, Order } from "@/db/schema";
 import { CITIES, PAYMENT_METHODS, normalizePhone, type PaymentMethod } from "@/lib/pk";
 import { calcDiscount, calcShipping, variantImage, variantPrice } from "@/lib/pricing";
@@ -268,6 +269,13 @@ async function submitOrder(formData: FormData): Promise<CheckoutState | null> {
     await giveBack().catch((e) => console.error("Could not restore stock after a failed order", e));
     console.error("placeOrder failed", error);
     return { message: "We could not place your order. Please try again, or message us on WhatsApp." };
+  }
+
+  // Kept under the customer's email, so their next checkout can be filled in for them.
+  if (input.email) {
+    await rememberCustomer({ email: input.email, name: input.name, phone, province, city: input.city, address: input.address }, now).catch((e) =>
+      console.error("Could not save the customer", e),
+    );
   }
 
   if (coupon && couponDiscount > 0) {

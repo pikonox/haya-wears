@@ -18,6 +18,7 @@ import {
   Settings,
   TicketPercent,
   Truck,
+  Users,
   Wallet,
   X,
   type LucideIcon,
@@ -99,6 +100,10 @@ export function AdminShell({
         { href: "/admin/content", label: "Homepage", icon: Home },
         { href: "/admin/pages", label: "Pages & journal", icon: FileText },
       ],
+    },
+    {
+      title: "People",
+      items: [{ href: "/admin/customers", label: "Customers", icon: Users }],
     },
     {
       title: "Setup",
